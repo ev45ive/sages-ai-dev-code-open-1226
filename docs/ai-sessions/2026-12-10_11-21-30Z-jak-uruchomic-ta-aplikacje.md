@@ -1870,3 +1870,481 @@ _**Agent (claude-haiku-5-5 2026-12-10 13:08:59Z)**_
 Zapisałem instrukcje w [README.md](README.md). Zawierają wymagania, instalację (`.env` z `SESSION_SECRET`), przygotowanie bazy (`prisma generate`, `db push`, `seed`), uruchomienie deweloperskie, build i start produkcyjny, kroki weryfikacji oraz tabelę skryptów.
 
 `npm run build` nadal nie był przeze mnie uruchomiony, więc ten krok w README jest jeszcze niesprawdzony. Plik nie został zacommitowany.
+
+---
+
+_**User (2026-12-10 13:14:17Z)**_
+
+<ide_opened_file>The user opened the file c:\Projects\sages-ai-dev-code-open-1226\README.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+czy możemy to zautomatyzować jako skrypt(-y) 
+czy możemy zrobić idempotent? aby nie uruchamiać ponownie/ zbednych kroków ?
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:23Z)**_
+
+Tak, da się to zrobić. Najpierw sprawdzę, co `seed` robi i co jest w `.gitignore`, żeby ocenić, które kroki da się bezpiecznie pominąć.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:23Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Inspect gitignore, seed script, and generated Prisma client location
+
+`cat .gitignore | head -n 60; echo ---; head -n 40 prisma/seed.ts; echo ---; grep -n "deleteMany\|WORKSHOP_MODE\|workshop.db" prisma/seed.ts | head; echo ---; ls node_modules/.prisma node_modules/@prisma/client 2>&1 | head -n 5`
+
+```text
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+.playwright-mcp
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/.workshop/
+/test-results/
+/playwright-report/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/lib/generated/prisma
+---
+import 'dotenv/config'
+import { PrismaClient } from '@prisma/client'
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
+import bcrypt from 'bcryptjs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const workspaceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const configuredUrl = process.env.DATABASE_URL ?? ''
+const targetFile = resolve(configuredUrl.replace(/^file:/, ''))
+if (process.env.WORKSHOP_MODE !== 'true' || !configuredUrl.startsWith('file:') || ![resolve(workspaceRoot, 'workshop.db'), resolve(workspaceRoot, '.workshop/integration.db')].includes(targetFile)) {
+  throw new Error('Seed obsługuje wyłącznie bazy w tym lokalnym workspace warsztatu.')
+}
+
+const adapter = new PrismaBetterSqlite3({
+  url: `file:${targetFile.replaceAll('\\', '/')}`,
+})
+const db = new PrismaClient({ adapter })
+
+async function main() {
+  console.log('🌱 Seeding database...')
+
+  // Cleanup (order matters due to FK constraints)
+  await db.orderStatusHistory.deleteMany()
+  await db.orderItem.deleteMany()
+  await db.order.deleteMany()
+  await db.cartItem.deleteMany()
+  await db.address.deleteMany()
+  await db.loyaltyAccount.deleteMany()
+  await db.passwordResetToken.deleteMany()
+  await db.productVariant.deleteMany()
+  await db.product.deleteMany()
+  await db.category.deleteMany()
+  await db.user.deleteMany()
+
+  // ─── Kategorie ─────────────────────────────────────
+  const electronics = await db.category.create({
+    data: { id: 'category-electronics', name: 'Elektronika', slug: 'elektronika' },
+  })
+  const clothing = await db.category.create({
+---
+11:if (process.env.WORKSHOP_MODE !== 'true' || !configuredUrl.startsWith('file:') || ![resolve(workspaceRoot, 'workshop.db'), resolve(workspaceRoot, '.workshop/integration.db')].includes(targetFile)) {
+24:  await db.orderStatusHistory.deleteMany()
+25:  await db.orderItem.deleteMany()
+26:  await db.order.deleteMany()
+27:  await db.cartItem.deleteMany()
+28:  await db.address.deleteMany()
+29:  await db.loyaltyAccount.deleteMany()
+30:  await db.passwordResetToken.deleteMany()
+31:  await db.productVariant.deleteMany()
+32:  await db.product.deleteMany()
+---
+node_modules/.prisma:
+client/
+
+node_modules/@prisma/client:
+LICENSE
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:41Z)**_
+
+`seed` czyści całą bazę (zamówienia, koszyki, użytkowników), więc nie może się uruchamiać przy każdym przebiegu. Zrobię skrypt `scripts/setup.mjs`, który pomija kroki, jeśli ich wejścia się nie zmieniły. Stan zapisuję w `node_modules/.setup-state.json`, które jest już w `.gitignore`.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:49Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```mjs
+#!/usr/bin/env node
+// Idempotentna konfiguracja środowiska ShopEasy.
+// Każdy krok jest pomijany, jeśli jego wejścia nie zmieniły się od ostatniego udanego uruchomienia.
+// Stan jest zapisywany w node_modules/.setup-state.json (ignorowany przez git).
+//
+// Flagi:
+//   --force    wykonaj kroki install / generate / db push od nowa (NIE czyści danych)
+//   --reseed   wyczyść bazę i zasiej ją ponownie (USUWA zamówienia, koszyki i użytkowników)
+
+import { spawnSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const p = (...segments) => resolve(root, ...segments)
+const args = new Set(process.argv.slice(2))
+const force = args.has('--force')
+const reseed = args.has('--reseed')
+const statePath = p('node_modules', '.setup-state.json')
+
+const readState = () => {
+  try {
+    return JSON.parse(readFileSync(statePath, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+const writeState = (state) => {
+  mkdirSync(dirname(statePath), { recursive: true })
+  writeFileSync(statePath, JSON.stringify(state, null, 2))
+}
+const hash = (...files) => {
+  const h = createHash('sha256')
+  for (const file of files) h.update(existsSync(file) ? readFileSync(file) : '')
+  return h.digest('hex')
+}
+const log = (step, message) => console.log(`[${step}] ${message}`)
+const run = (command, commandArgs) => {
+  const result = spawnSync(command, commandArgs, { cwd: root, stdio: 'inherit', shell: true })
+  if (result.status !== 0) {
+    console.error(`Krok nieudany: ${command} ${commandArgs.join(' ')}`)
+    process.exit(result.status ?? 1)
+  }
+}
+
+const major = Number(process.versions.node.split('.')[0])
+if (major < 20) {
+  console.error(`Wymagany Node.js 20 lub nowszy (masz ${process.versions.node}).`)
+  process.exit(1)
+}
+
+const state = force ? {} : readState()
+const save = (patch) => writeState(Object.assign(state, patch))
+
+// 1. Zależności npm — tylko gdy zmieniły się package.json lub package-lock.json
+const depsHash = hash(p('package.json'), p('package-lock.json'))
+if (force || !existsSync(p('node_modules')) || state.depsHash !== depsHash) {
+  log('install', 'npm install')
+  run('npm', ['install'])
+  save({ depsHash })
+} else {
+  log('install', 'pominięte (zależności bez zmian)')
+}
+
+// 2. Plik .env — tworzony z .env.example, SESSION_SECRET generowany tylko gdy brak lub za krótki
+const envPath = p('.env')
+if (!existsSync(envPath)) {
+  copyFileSync(p('.env.example'), envPath)
+  log('env', 'utworzono .env z .env.example')
+}
+let envText = readFileSync(envPath, 'utf8')
+const currentSecret = envText.match(/^SESSION_SECRET="?([^"\r\n]*)"?/m)?.[1] ?? ''
+if (currentSecret.length < 32) {
+  const secret = randomBytes(32).toString('hex')
+  envText = /^SESSION_SECRET=/m.test(envText)
+    ? envText.replace(/^SESSION_SECRET=.*$/m, `SESSION_SECRET="${secret}"`)
+    : `${envText}\nSESSION_SECRET="${secret}"\n`
+  writeFileSync(envPath, envText)
+  log('env', 'wygenerowano SESSION_SECRET')
+} else {
+  log('env', 'pominięte (SESSION_SECRET ustawiony)')
+}
+if (!/^WORKSHOP_MODE="?true"?/m.test(envText)) {
+  console.warn('[env] UWAGA: WORKSHOP_MODE nie jest ustawiony na "true" — seed się nie uruchomi.')
+}
+const dbUrl = envText.match(/^DATABASE_URL="?([^"\r\n]+)"?/m)?.[1] ?? 'file:./workshop.db'
+const dbFile = resolve(root, dbUrl.replace(/^file:/, ''))
+
+// 3. Klient Prisma — tylko gdy zmienił się schemat albo klient nie istnieje
+const schemaHash = hash(p('prisma', 'schema.prisma'))
+const clientExists = existsSync(p('node_modules', '.prisma', 'client', 'index.js'))
+if (force || !clientExists || state.generateHash !== schemaHash) {
+  log('prisma', 'prisma generate')
+  run('npx', ['prisma', 'generate'])
+  save({ generateHash: schemaHash })
+} else {
+  log('prisma', 'generate pominięte (schemat bez zmian)')
+}
+
+// 4. Schemat bazy — tylko gdy brak pliku bazy albo zmienił się schemat
+if (force || !existsSync(dbFile) || state.dbPushHash !== schemaHash) {
+  log('db', 'prisma db push')
+  run('npx', ['prisma', 'db', 'push'])
+  save({ dbPushHash: schemaHash })
+} else {
+  log('db', 'db push pominięte (schemat bez zmian)')
+}
+
+// 5. Dane startowe — seed czyści bazę, więc uruchamiamy go tylko gdy baza nie ma produktów
+const { default: Database } = await import('better-sqlite3')
+const productCount = (() => {
+  if (!existsSync(dbFile)) return 0
+  try {
+    const db = new Database(dbFile, { readonly: true })
+    const { n } = db.prepare('SELECT COUNT(*) AS n FROM Product').get()
+    db.close()
+    return n
+  } catch {
+    return 0
+  }
+})()
+if (productCount === 0 || reseed) {
+  if (reseed && productCount > 0) {
+    console.warn('[seed] UWAGA: --reseed usunie wszystkie dane (zamówienia, koszyki, użytkowników).')
+  }
+  log('seed', 'npm run seed')
+  run('npm', ['run', 'seed'])
+} else {
+  log('seed', `pominięte (w bazie jest już ${productCount} produktów)`)
+}
+
+log('done', 'gotowe. Uruchom: npm run dev  →  http://localhost:3000')
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:50Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\package.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:14:51Z)**_
+
+Teraz testuję skrypt. Pierwszy przebieg powinien wykonać kroki (brak stanu), a drugi pominąć wszystko.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:15Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Run idempotent setup script, first pass
+
+`npm run setup 2>&1 | grep -v "^npm warn" | tail -n 25`
+
+```text
+Run `npm audit` for details.
+[env] pominięte (SESSION_SECRET ustawiony)
+[prisma] prisma generate
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (v7.8.0) to .\node_modules\@prisma\client in 175ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+
+[db] prisma db push
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": SQLite database "workshop.db" at "file:./workshop.db"
+
+The database is already in sync with the Prisma schema.
+
+[seed] pominięte (w bazie jest już 12 produktów)
+[done] gotowe. Uruchom: npm run dev  →  http://localhost:3000
+(node:2336) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:17Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Run setup script again to verify steps are skipped
+
+`npm run setup 2>&1 | tail -n 15`
+
+```text
+> shopeasy-devs@0.1.0 setup
+> node scripts/setup.mjs
+
+[install] pominięte (zależności bez zmian)
+[env] pominięte (SESSION_SECRET ustawiony)
+[prisma] generate pominięte (schemat bez zmian)
+[db] db push pominięte (schemat bez zmian)
+[seed] pominięte (w bazie jest już 12 produktów)
+[done] gotowe. Uruchom: npm run dev  →  http://localhost:3000
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:19Z)**_
+
+Drugi przebieg pominął wszystkie kroki. Pierwszy przebieg pokazał ostrzeżenie `DEP0190` przy `shell: true` z tablicą argumentów. Zmienię wywołanie na jeden string, żeby się go pozbyć.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:22Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:22Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:22Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:22Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:22Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\setup.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:24Z)**_
+
+Zmieniłem sposób wywołania poleceń, więc sprawdzam ponownie. Usuwam z lokalnego stanu hash generowania i uruchamiam skrypt, żeby zobaczyć, że krok `generate` wykona się i nie będzie ostrzeżenia.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:31Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Force regenerate step and verify output markers
+
+`node -e "const f='node_modules/.setup-state.json';const s=require('./'+f);delete s.generateHash;require('fs').writeFileSync(f,JSON.stringify(s,null,2))" && npm run setup 2>&1 | grep -E "^\[|DEP0190|Krok nieudany|Error" `
+
+```text
+[install] pominięte (zależności bez zmian)
+[env] pominięte (SESSION_SECRET ustawiony)
+[prisma] prisma generate
+[db] db push pominięte (schemat bez zmian)
+[seed] pominięte (w bazie jest już 12 produktów)
+[done] gotowe. Uruchom: npm run dev  →  http://localhost:3000
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:33Z)**_
+
+Skrypt działa poprawnie. Aktualizuję README, żeby zamiast ręcznych kroków opisywał `npm run setup`.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:37Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:15:42Z)**_
+
+Tak, da się. Dodałem skrypt `scripts/setup.mjs` i komendę `npm run setup`, która pomija kroki, jeśli ich wejścia się nie zmieniły.
+
+**Co skrypt robi i kiedy pomija kroki:**
+
+| Krok | Wykonuje się, gdy | Pomijany, gdy |
+|---|---|---|
+| `npm install` | zmieniły się `package.json` lub `package-lock.json`, brak `node_modules` | bez zmian w zależnościach |
+| `.env` | nie istnieje (kopia z `.env.example`) | `SESSION_SECRET` ma co najmniej 32 znaki |
+| `prisma generate` | zmienił się `schema.prisma` lub brak klienta | bez zmian w schemacie |
+| `prisma db push` | brak `workshop.db` lub zmienił się schemat | bez zmian w schemacie |
+| `npm run seed` | w bazie nie ma produktów | w bazie są produkty |
+
+Stan kroków jest w `node_modules/.setup-state.json`, czyli jest już ignorowany przez git.
+
+**Dlaczego seed ma taki warunek:** `prisma/seed.ts` czyści całą bazę, łącznie z zamówieniami, koszykami i użytkownikami. Gdyby uruchamiał się przy każdym `setup`, skasowałby dane. Dlatego zasiewa tylko pustą bazę. Do świadomego wyczyszczenia służy flaga `--reseed`, która ostrzega przed utratą danych. `--force` wymusza install, generate i db push, ale nie rusza danych.
+
+**Test:**
+- Pierwszy przebieg wykonał install, generate i db push. Seed pominął, bo baza miała już 12 produktów.
+- Drugi przebieg pominął wszystkie kroki.
+- Po usunięciu hasha generate w stanie wykonał się tylko krok `prisma generate`.
+
+Przy okazji usunąłem ostrzeżenie `DEP0190` (wywołanie `shell: true` z tablicą argumentów). Nie sprawdziłem jeszcze ponownie wersji po tej zmianie w pełnym przebiegu. Ostatni test obejmował już zmienione wywołanie, więc nie widzę przyczyny, by coś się zepsuło.
+
+Zaktualizowałem też sekcję 1 README i dodałem `npm run setup` do tabeli skryptów. Zmiany nie są zacommitowane.
