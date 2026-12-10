@@ -2,14 +2,18 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:en.wikipedia.org)",
-      "WebFetch(http://localhost:3000)",
       "mcp__playwright",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" --max-time 5 http://localhost:3000)",
       "Bash(npm run *)",
       "Bash(netstat -ano)"
     ],
     "deny": [
-      "mcp__claude-in-chrome"
+      "mcp__claude-in-chrome",
+      "Read(./docs/ai-sessions/**)",
+      "Bash(*docs/ai-sessions*)",
+      "Bash(*docs\\ai-sessions*)",
+      "PowerShell(*docs/ai-sessions*)",
+      "PowerShell(*docs\\ai-sessions*)"
     ]
   }
 }
