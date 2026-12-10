@@ -1629,3 +1629,244 @@ _**Agent (claude-haiku-5-5 2026-12-10 11:38:46Z)**_
 Dodałem produkt do koszyka. Koszyk pokazuje „Koszyk (1 szt.)”: T-shirt bawełniany BasicTee, 49,99 zł, łącznie 49,99 zł.
 
 Kartę `158489276` zostawiam otwartą na stronie koszyka. Nie przechodziłem do kasy i niczego nie zamawiałem.
+
+---
+
+_**User (2026-12-10 13:06:46Z)**_
+
+uzyj plawright mcp do weryfikacji
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:06:48Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="ToolSearch"><details>
+<summary>Tool use: **ToolSearch**</summary>
+
+```text
+No matching deferred tools found
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:06:50Z)**_
+
+Narzędzia Playwright MCP nie ma w tej sesji. Sprawdzam, czy projekt ma lokalny Playwright, którego mógłbym użyć.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:06:53Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check local Playwright version and installed browsers
+
+`npx playwright --version 2>&1 | tail -n 2; ls "$LOCALAPPDATA/ms-playwright" 2>&1 | head`
+
+```text
+Version 1.61.1
+b/
+chromium-1194/
+chromium-1200/
+chromium-1228/
+chromium-1248/
+chromium-1254/
+chromium-1255/
+chromium_headless_shell-1194/
+chromium_headless_shell-1200/
+chromium_headless_shell-1228/
+```
+</details></tool-use>
+
+---
+
+_**User (2026-12-10 13:06:55Z)**_
+
+[Request interrupted by user]
+
+---
+
+_**User (2026-12-10 13:07:03Z)**_
+
+podsumuj instrukcje instalacji, budowania, uruchomienia i weryfikacji aplikacji
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:07:09Z)**_
+
+## Podsumowanie: instalacja, budowanie, uruchomienie, weryfikacja
+
+Wszystko poniżej uruchamiać w katalogu głównym repo (`c:\Projects\sages-ai-dev-code-open-1226`).
+
+### 1. Instalacja
+```powershell
+npm install
+Copy-Item .env.example .env
+```
+W `.env` trzeba ustawić `SESSION_SECRET` na co najmniej 32 znaki. Ja wygenerowałem losowy klucz (64 znaki hex), więc już jest ustawiony. Plik `.env` nie trafia do repo.
+
+Wartości, które zostawiłem bez zmian:
+- `WORKSHOP_MODE="true"` (wymagane przez seed)
+- `DATABASE_URL="file:./workshop.db"`
+
+### 2. Baza danych
+```powershell
+npx prisma generate
+npx prisma db push
+npm run seed
+```
+- `prisma generate` generuje klienta Prisma. Bez tego seed kończy się błędem `Cannot find module '.prisma/client/default'`.
+- `prisma db push` tworzy plik `workshop.db` w katalogu głównym (repo nie ma migracji).
+- `npm run seed` wstawia 3 kategorie, 12 produktów i użytkownika testowego `test@shopeasy.pl` / `Test1234!`.
+
+### 3. Build (produkcyjny)
+```powershell
+npm run build
+npm run start
+```
+Nie uruchomiłem jeszcze `npm run build`, więc nie wiem, czy przejdzie.
+
+### 4. Uruchomienie deweloperskie
+```powershell
+npm run dev
+```
+Skrypt `dev` to teraz `next dev` (wcześniej wskazywał na nieistniejący `scripts/dev.mjs`). Aplikacja działa pod `http://localhost:3000`.
+
+### 5. Weryfikacja
+Wykonane:
+- Strona główna `/` zwraca HTTP 200 i się renderuje (sprawdzone w przeglądarce Chrome).
+- `/products` pokazuje 12 produktów z cenami; sneakersy są oznaczone jako niedostępne.
+- Dodanie produktu do koszyka działa: `/cart` pokazuje 1 szt. (T-shirt bawełniany BasicTee, 49,99 zł).
+
+Niewykonane:
+- Playwright MCP nie jest podłączony w tej sesji, więc weryfikacja szła przez Chrome MCP. Projekt ma lokalny Playwright 1.61.1 i przeglądarki w cache, więc można napisać skrypt testowy, jeśli chcesz.
+- Logowanie testowym kontem, kasa i `npm run test:*` nie były uruchamiane. Katalog `tests/` nie istnieje w repo.
+
+### Uwagi
+- Zmiany w `package.json` (usunięte skrypty `workshop:*` i `test:integration`, `dev` → `next dev`) są niezacommitowane.
+- `npm install` zgłosił 41 podatności (3 krytyczne). Nie naprawiałem ich.
+- Serwer deweloperski działa w tle (zadanie `bd48eny2i`). Zatrzymaj go Ctrl+C albo zakończ zadanie.
+
+---
+
+_**User (2026-12-10 13:08:46Z)**_
+
+zapisz w @README.md  instrukcje
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:08:49Z)**_
+
+Written for: developers opening this repo for the first time.
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:08:53Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+<tool_use_error>String to replace not found in file.
+String: # sages-ai-dev-code-open-1226
+</tool_use_error>
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:08:54Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./README.md`
+
+```text
+1	# sages-ai-dev-code-open-1226
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:08:58Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+````markdown
+# sages-ai-dev-code-open-1226
+
+Demo sklepu internetowego **ShopEasy** oparty o Next.js 16, React 19, Prisma 7 i SQLite.
+
+## Wymagania
+
+- Node.js 24 i npm 11 (używane podczas przygotowania projektu)
+- Windows, macOS lub Linux
+
+## 1. Instalacja
+
+```bash
+npm install
+```
+
+Skopiuj plik konfiguracyjny i ustaw sekret sesji:
+
+```bash
+cp .env.example .env
+```
+
+W `.env` ustaw `SESSION_SECRET` na losowy ciąg co najmniej 32 znaków, np.:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Pozostałe zmienne (`WORKSHOP_MODE`, `DATABASE_URL`, `PAYMENT_MOCK_MODE`, `PAYMENT_TIMEOUT_MS`) zostaw z `.env.example`. `WORKSHOP_MODE="true"` jest wymagane przez seed.
+
+## 2. Baza danych
+
+```bash
+npx prisma generate
+npx prisma db push
+npm run seed
+```
+
+- `prisma generate` generuje klienta Prisma. Bez tego seed się nie uruchomi.
+- `prisma db push` tworzy plik `workshop.db` w katalogu głównym (repo nie zawiera migracji).
+- `npm run seed` wypełnia bazę kategoriami, produktami i kontem testowym `test@shopeasy.pl` / `Test1234!`.
+
+## 3. Uruchomienie deweloperskie
+
+```bash
+npm run dev
+```
+
+Aplikacja działa pod adresem [http://localhost:3000](http://localhost:3000).
+
+## 4. Build i uruchomienie produkcyjne
+
+```bash
+npm run build
+npm run start
+```
+
+## 5. Weryfikacja
+
+1. Otwórz [http://localhost:3000](http://localhost:3000). Strona główna pokazuje sekcję „Polecane produkty”.
+2. Otwórz [http://localhost:3000/products](http://localhost:3000/products). Lista powinna zawierać 12 produktów; „Sneakersy UrbanRun Pro” jest oznaczone jako niedostępne.
+3. Kliknij „Dodaj do koszyka” przy dowolnym dostępnym produkcie, a potem wejdź na [http://localhost:3000/cart](http://localhost:3000/cart). Koszyk powinien pokazać dodany produkt.
+
+## Skrypty
+
+| Skrypt | Opis |
+| --- | --- |
+| `npm run dev` | Serwer deweloperski (`next dev`) |
+| `npm run build` | Build produkcyjny |
+| `npm run start` | Uruchomienie zbudowanej aplikacji |
+| `npm run seed` | Wypełnienie bazy danymi testowymi |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Sprawdzenie typów TypeScript |
+
+````
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\README.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-10 13:08:59Z)**_
+
+Zapisałem instrukcje w [README.md](README.md). Zawierają wymagania, instalację (`.env` z `SESSION_SECRET`), przygotowanie bazy (`prisma generate`, `db push`, `seed`), uruchomienie deweloperskie, build i start produkcyjny, kroki weryfikacji oraz tabelę skryptów.
+
+`npm run build` nadal nie był przeze mnie uruchomiony, więc ten krok w README jest jeszcze niesprawdzony. Plik nie został zacommitowany.
