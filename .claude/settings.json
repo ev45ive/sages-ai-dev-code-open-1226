@@ -2,8 +2,14 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:en.wikipedia.org)",
-      "mcp__claude-in-chrome__tabs_context_mcp",
-      "ClaudeInChromeDomain(localhost:3000)"
+      "WebFetch(http://localhost:3000)",
+      "mcp__playwright",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" --max-time 5 http://localhost:3000)",
+      "Bash(npm run *)",
+      "Bash(netstat -ano)"
+    ],
+    "deny": [
+      "mcp__claude-in-chrome"
     ]
   }
 }
