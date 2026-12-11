@@ -5,6 +5,7 @@
 //   npm run -s workflow -- init <slug>
 //   npm run -s workflow -- status [<slug>]
 //   npm run -s workflow -- handoff <slug>
+//   npm run -s workflow -- usage <slug> [<session id>...]
 //   echo '{"commit":"abc"}' | npm run -s workflow -- event <slug> implemented
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -18,6 +19,7 @@ import {
 } from 'node:fs'
 import path from 'node:path'
 import { PROTECTED_DIRS, PROTECTED_FILES } from './protected.mjs'
+import { formatLine, formatTable, readLogs, summarize, type HistoryEntry } from './usage'
 import {
   apply,
   initialState,
@@ -48,6 +50,7 @@ const dirOf = (slug: string) => {
 }
 const stateFile = (slug: string) => path.join(dirOf(slug), 'state.json')
 const snapshotFile = (slug: string) => path.join(dirOf(slug), 'protected.json')
+const historyFile = (slug: string) => path.join(dirOf(slug), 'history.jsonl')
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const commitSha = (ref: string) => git('rev-parse', '--verify', `${ref}^{commit}`)
@@ -58,6 +61,32 @@ function load(slug: string): State {
 }
 
 const save = (s: State) => writeFileSync(stateFile(s.slug), JSON.stringify(s, null, 2) + '\n')
+
+// The session id links the workflow to the Claude Code logs that hold its usage.
+function appendHistory(slug: string, entry: Record<string, unknown>) {
+  const session = process.env.CLAUDE_CODE_SESSION_ID
+  appendFileSync(
+    historyFile(slug),
+    JSON.stringify({ ts: new Date().toISOString(), session, ...entry }) + '\n'
+  )
+}
+
+function loadHistory(slug: string): HistoryEntry[] {
+  if (!existsSync(historyFile(slug))) return []
+  const lines = readFileSync(historyFile(slug), 'utf8').split('\n')
+  return lines.filter(Boolean).map((line) => JSON.parse(line))
+}
+
+// Usage is a side note: whatever goes wrong here must not stop the workflow.
+function usage(slug: string, format: typeof formatLine, extraSessions: string[] = []): string {
+  try {
+    const history = loadHistory(slug)
+    const sessions = [...history.flatMap((e) => e.session ?? []), ...extraSessions]
+    return format(summarize(history, readLogs(sessions), Date.now()))
+  } catch (e) {
+    return `usage: no data (${e instanceof Error ? e.message : e})`
+  }
+}
 
 // Hashes of criteria, rules and config. .workflow/ itself is ignored by git, so it is not listed.
 function snapshot(): Record<string, string> {
@@ -148,6 +177,7 @@ function print(s: State) {
       `  ${ac.id.padEnd(12)} ${ac.method.padEnd(7)} ${ac.status}${issue} ${ac.note ?? ''}`.trimEnd()
     )
   }
+  console.log(usage(s.slug, formatLine))
   console.log(`next: ${HINTS[s.phase]}`)
 }
 
@@ -189,6 +219,7 @@ function main() {
     mkdirSync(dirOf(slug), { recursive: true })
     const s = initialState(slug)
     save(s)
+    appendHistory(slug, { to: s.phase, iteration: s.iteration, event: { type: 'init' } })
     return print(s)
   }
   if (command === 'status') {
@@ -199,6 +230,10 @@ function main() {
   if (command === 'handoff' && slug) {
     return console.log(JSON.stringify(handoff(load(slug)), null, 2))
   }
+  if (command === 'usage' && slug) {
+    load(slug)
+    return console.log(usage(slug, formatTable, process.argv.slice(4)))
+  }
   if (command === 'event' && slug && type) {
     const before = load(slug)
     const raw = readFileSync(0, 'utf8').trim()
@@ -208,19 +243,17 @@ function main() {
       writeFileSync(snapshotFile(slug), JSON.stringify(snapshot(), null, 2))
     }
     save(after)
-    appendFileSync(
-      path.join(dirOf(slug), 'history.jsonl'),
-      JSON.stringify({
-        ts: new Date().toISOString(),
-        from: before.phase,
-        to: after.phase,
-        iteration: after.iteration,
-        event: { ...payload, type },
-      }) + '\n'
-    )
+    appendHistory(slug, {
+      from: before.phase,
+      to: after.phase,
+      iteration: after.iteration,
+      event: { ...payload, type },
+    })
     return print(after)
   }
-  throw new Error('usage: init <slug> | status [<slug>] | handoff <slug> | event <slug> <type>')
+  throw new Error(
+    'usage: init <slug> | status [<slug>] | handoff <slug> | usage <slug> | event <slug> <type>'
+  )
 }
 
 try {

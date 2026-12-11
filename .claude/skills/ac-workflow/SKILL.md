@@ -24,11 +24,13 @@ npm run -s workflow -- status [<slug>]
 npm run -s workflow -- init <slug>
 npm run -s workflow -- handoff <slug>              # JSON dla agenta w bieżącej fazie
 echo '<json>' | npm run -s workflow -- event <slug> <zdarzenie>
+npm run -s workflow -- usage <slug>                # czas, agenci, tokeny i koszt per faza
 ```
 
 - Payload zdarzenia podajesz jako JSON na stdin. Pusty: `</dev/null`.
 - Błąd CLI to informacja, że coś pominięto. Napraw przyczynę, nie obchodź.
 - `decision` to dosłowna odpowiedź użytkownika. Nie wpisuj własnej.
+- Linia `usage:` po każdym zdarzeniu to szacunek z logów sesji wg cennika API, a nie rachunek. `no data` nie blokuje pracy.
 
 **Start:** `status <slug>`. Jeśli workflow istnieje, kontynuuj od podanej fazy. Jeśli nie, `init <slug>`. Argument `status`: pokaż stan i zakończ.
 
@@ -104,7 +106,7 @@ npm run test:e2e
 ### CLOSE ◆ bramka G5
 1. Wyniki AC do `03-metody-weryfikacji.md`, changelog, status specyfikacji.
 2. Szkic AS-IS: skill `analiza-aplikacji`, tylko zmieniony obszar.
-3. W tekście: tabela AC → wynik → dowód, lista commitów WIP, zmienione pliki, sugestie poza zakresem, otwarte P#.
+3. W tekście: tabela AC → wynik → dowód, lista commitów WIP, zmienione pliki, sugestie poza zakresem, otwarte P#, tabela z `usage <slug>` (jako szacunek).
 4. AskUserQuestion: „Akceptuję” / „Odrzucam (wskaż AC)”. Osobno: jak scalić (squash na `main` / zostaw gałąź). Commit inny niż WIP, merge i push tylko za zgodą.
 
 → `accepted {"decision":"..."}` albo `rejected {"issues":[{"id":"...","issue":"implementation","note":"..."}],"decision":"..."}`
