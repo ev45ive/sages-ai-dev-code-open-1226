@@ -12,6 +12,11 @@ export class FavoritesPage {
     await this.page.goto('/account/favorites')
   }
 
+  // Clicks the "Ulubione" item of the account menu (visible on every account page).
+  async openFromAccountMenu() {
+    await this.page.getByRole('link', { name: 'Ulubione', exact: true }).click()
+  }
+
   // One card of the list, found by the product name in its heading.
   card(productName: string): Locator {
     return this.list

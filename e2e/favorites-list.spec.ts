@@ -103,4 +103,22 @@ test.describe('lista ulubionych', () => {
 
     await favoritesPage.expectProductNames([POWERBANK.name, CANDLE.name, TSHIRT.name])
   })
+
+  test('FR-09.AC-1: menu konta na Profil, Historia zamówień i Program lojalnościowy prowadzi do listy', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await loginPage.login(testUser.email, testUser.password)
+
+    for (const path of ['/account/profile', '/account/orders', '/account/loyalty']) {
+      await test.step(`pozycja „Ulubione” na ${path}`, async () => {
+        await page.goto(path)
+        await favoritesPage.openFromAccountMenu()
+        await expect(page).toHaveURL(/\/account\/favorites$/)
+        await expect(page.getByRole('heading', { name: 'Ulubione', level: 1 })).toBeVisible()
+      })
+    }
+  })
 })
