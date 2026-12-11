@@ -54,6 +54,7 @@ async function deleteUser(userId: string) {
 
 type Fixtures = {
   testUser: TestUser
+  otherUser: TestUser
   loginPage: LoginPage
   productPage: ProductPage
   cartPage: CartPage
@@ -65,6 +66,17 @@ export const test = base.extend<Fixtures>({
   // A fresh user with an empty cart for every test. Removed after the test, even when it fails.
   // The parameter is named `provide` (not `use`) so the React hooks lint rule ignores it.
   testUser: async ({}, provide) => {
+    assertWorkshopDb()
+    const user = await createUser()
+    try {
+      await provide(user)
+    } finally {
+      await deleteUser(user.id)
+    }
+  },
+
+  // A second, independent user for tests that check data isolation between accounts.
+  otherUser: async ({}, provide) => {
     assertWorkshopDb()
     const user = await createUser()
     try {

@@ -52,4 +52,23 @@ test.describe('lista ulubionych', () => {
       await expect(page).toHaveURL(new RegExp(`/products/${TSHIRT.slug}$`))
     })
   })
+
+  test('FR-08.AC-2: produkt ulubiony tylko na koncie A nie pojawia się na liście konta B', async ({
+    testUser,
+    otherUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await test.step('konto A ma ulubiony T-shirt, konto B tylko świecę', async () => {
+      await addFavorites(otherUser.id, [TSHIRT.id])
+      await addFavorites(testUser.id, [CANDLE.id])
+    })
+
+    await test.step('konto B widzi na liście wyłącznie swoją świecę', async () => {
+      await loginPage.login(testUser.email, testUser.password)
+      await favoritesPage.open()
+      await favoritesPage.expectProductNames([CANDLE.name])
+      await expect(favoritesPage.card(TSHIRT.name)).toHaveCount(0)
+    })
+  })
 })
