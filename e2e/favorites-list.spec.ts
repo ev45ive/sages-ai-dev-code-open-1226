@@ -1,0 +1,55 @@
+import { expect, test } from './fixtures'
+import { addFavorites } from './favorites-data'
+
+const TSHIRT = {
+  slug: 'tshirt-basictee',
+  id: 'product-tshirt-basictee',
+  name: 'T-shirt bawełniany BasicTee',
+}
+const CANDLE = {
+  slug: 'swieca-zenlight-lawendowa',
+  id: 'product-swieca-zenlight-lawendowa',
+  name: 'Świeca sojowa ZenLight Lawendowa',
+}
+const POWERBANK = {
+  id: 'product-powerbank-ultracharge-20000',
+  name: 'Powerbank UltraCharge 20000',
+}
+
+test.describe('lista ulubionych', () => {
+  test('FR-08.AC-1: zalogowany widzi swoje ulubione ze zdjęciem, nazwą i ceną, nazwa prowadzi do produktu', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await test.step('konto ma dwa ulubione produkty, trzeci nie jest ulubiony', async () => {
+      await addFavorites(testUser.id, [TSHIRT.id, CANDLE.id])
+      await loginPage.login(testUser.email, testUser.password)
+    })
+
+    await test.step('lista zawiera tylko te dwa produkty', async () => {
+      await favoritesPage.open()
+      await expect(favoritesPage.cards()).toHaveCount(2)
+      await expect(favoritesPage.card(POWERBANK.name)).toHaveCount(0)
+    })
+
+    await test.step('każda karta ma zdjęcie, nazwę i cenę', async () => {
+      for (const product of [TSHIRT, CANDLE]) {
+        const card = favoritesPage.card(product.name)
+        await expect(card.getByRole('img', { name: product.name })).toBeVisible()
+        await expect(card.getByRole('heading', { name: product.name })).toBeVisible()
+        await expect(card.getByText(/zł/)).toBeVisible()
+      }
+    })
+
+    await test.step('kliknięcie nazwy otwiera stronę produktu', async () => {
+      await favoritesPage
+        .card(TSHIRT.name)
+        .getByRole('heading', { name: TSHIRT.name })
+        .getByRole('link')
+        .click()
+      await expect(page).toHaveURL(new RegExp(`/products/${TSHIRT.slug}$`))
+    })
+  })
+})

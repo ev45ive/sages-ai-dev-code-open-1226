@@ -3,6 +3,7 @@ import { test as base } from '@playwright/test'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { CartPage } from './pages/cart-page'
+import { FavoritesPage } from './pages/favorites-page'
 import { LoginPage } from './pages/login-page'
 import { ProductPage } from './pages/product-page'
 import { ShopHeader } from './pages/shop-header'
@@ -56,6 +57,7 @@ type Fixtures = {
   loginPage: LoginPage
   productPage: ProductPage
   cartPage: CartPage
+  favoritesPage: FavoritesPage
   shopHeader: ShopHeader
 }
 
@@ -76,6 +78,7 @@ export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, provide) => provide(new LoginPage(page)),
   productPage: async ({ page }, provide) => provide(new ProductPage(page)),
   cartPage: async ({ page }, provide) => provide(new CartPage(page)),
+  favoritesPage: async ({ page }, provide) => provide(new FavoritesPage(page)),
   shopHeader: async ({ page }, provide) => provide(new ShopHeader(page)),
 })
 
