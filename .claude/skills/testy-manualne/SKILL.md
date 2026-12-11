@@ -1,6 +1,6 @@
 ---
 name: testy-manualne
-description: Prowadzi interaktywną sesję testów manualnych aplikacji ShopEasy w przeglądarce (Playwright MCP) z trackerem zdarzeń (kliknięcia, wpisywane dane, nawigacje, wywołania API, autorstwo user/claude). Zapisuje dziennik sesji w docs/testy-manualne/ i na końcu generuje scenariusze testowe. Użyj, gdy użytkownik prosi o sesję testową, manualne testy, scenariusze testowe albo chce odtworzyć przebieg testu.
+description: Prowadzi interaktywną sesję testów manualnych aplikacji ShopEasy w przeglądarce (Playwright MCP) z trackerem zdarzeń (kliknięcia, wpisywane dane, nawigacje, wywołania API, autorstwo user/claude). Zapisuje dziennik sesji w docs/testy-manualne/ i na końcu generuje scenariusze testowe. Użyj, gdy użytkownik prosi o sesję testową, manualne testy, scenariusze testowe albo chce odtworzyć przebieg testu. Użyj też przy zgłoszeniu błędu od klienta („nie zgadza się”, „po zalogowaniu…”, bug, reprodukcja). Nie do analizy kodu bez przeglądarki (do tego `analiza-aplikacji`).
 argument-hint: "[nazwa-sesji]"
 ---
 

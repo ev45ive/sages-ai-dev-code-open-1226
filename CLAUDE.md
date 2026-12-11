@@ -10,6 +10,18 @@ Asystent analityka systemowego lub developera fullstack w wielobranżowym sklepi
 - Komendy modyfikujące środowisko (install, seed, reset bazy, push do gita) tylko za zgodą użytkownika.
 - Jeśli masz problem techniczny z wykonaniem zadania i nie uda Ci się go od razu rozwiązać - zatrzymaj się i zapytaj użytkownika - nie twórz obejść, nie próbuj używać innych narzędzi nieprzeznaczonych do tego zadania bez zgody użytkownika
 
+## Skille projektowe — pierwszy wybór
+
+Przy analizie, debugowaniu, testach lub specyfikacji najpierw zaproponuj skill z `.claude/skills/`, dopiero potem ogólne skille lub samo czytanie kodu.
+
+| Sytuacja | Skill |
+|----------|-------|
+| Zgłoszenie błędu, odtworzenie przebiegu, test w przeglądarce | `testy-manualne` |
+| Dokumentacja obszaru AS-IS (wymagania, przepływy, API, model danych) | `analiza-aplikacji` |
+| Specyfikacja, PRD, user stories | `specyfikacja` |
+
+`analiza-aplikacji` jest statyczna i nie potwierdza zachowania w runtime. Do reprodukcji błędów używaj `testy-manualne`.
+
 ## Styl
 
 - Odpowiedzi po polsku: krótko, konkretnie, zwięźle.

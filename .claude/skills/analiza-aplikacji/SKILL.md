@@ -1,6 +1,6 @@
 ---
 name: analiza-aplikacji
-description: Prowadzi analizy istniejącej aplikacji (wymagania funkcjonalne, przepływy i scenariusze, kontrakty API, model danych oraz kolejne z otwartego katalogu) dla wybranych obszarów i zapisuje je w docs/analizy/. Dwa tryby - interaktywny (tury z AskUserQuestion, decyzje, pytania otwarte, wznawianie) i automatyczny (pełna analiza bez pytań). Użyj, gdy użytkownik prosi o analizę lub udokumentowanie obszaru aplikacji, wznowienie wcześniejszej analizy albo dodanie nowego rodzaju analizy.
+description: Prowadzi analizy istniejącej aplikacji (wymagania funkcjonalne, przepływy i scenariusze, kontrakty API, model danych oraz kolejne z otwartego katalogu) dla wybranych obszarów i zapisuje je w docs/analizy/. Dwa tryby - interaktywny (tury z AskUserQuestion, decyzje, pytania otwarte, wznawianie) i automatyczny (pełna analiza bez pytań). Użyj, gdy użytkownik prosi o analizę lub udokumentowanie obszaru aplikacji (dokumentacja AS-IS, przepływ, kontrakt API, model danych), wznowienie wcześniejszej analizy albo dodanie nowego rodzaju analizy. Nie do reprodukcji błędów ani testów w przeglądarce (analiza statyczna) — do tego `testy-manualne`.
 argument-hint: "[auto] [rodzaj-analizy] [obszar]"
 ---
 
