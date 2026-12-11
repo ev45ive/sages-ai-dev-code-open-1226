@@ -51,6 +51,18 @@ export function FavoritesList({ initialProducts }: FavoritesListProps) {
     }
   }
 
+  // FR-11: empty list, same pattern as the order history
+  if (products.length === 0) {
+    return (
+      <div className="text-center py-12 text-gray-500">
+        <p className="mb-4">Nie masz jeszcze ulubionych produktów.</p>
+        <Link href="/products" className="text-blue-600 hover:underline">
+          Przejdź do sklepu →
+        </Link>
+      </div>
+    )
+  }
+
   return (
     <ul aria-label="Ulubione produkty" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {products.map((product) => (
