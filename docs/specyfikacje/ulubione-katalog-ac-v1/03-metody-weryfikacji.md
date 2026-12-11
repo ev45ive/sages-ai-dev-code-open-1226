@@ -26,4 +26,4 @@ Metoda domyślna: manualna (D2). Wyniki z dziennika: [docs/testy-manualne/2026-1
 | FR-07.AC-2 | manualna | nie wykonano | — |
 | FR-07.AC-3 | manualna | nie wykonano | — |
 
-Założenie: metoda „mieszana” z pytania z procedury nie została wybrana, więc nie wprowadzam unit testów. Vitest nie ma w repo (CLAUDE.md).
+Metoda „mieszana” nie została wybrana (D2), więc wszystkie AC mają metodę manualną. Vitest jest w repo od 2026-12-11. Zmiana metody dla AC z czystą logiką wymaga nowej wersji tego pliku.
