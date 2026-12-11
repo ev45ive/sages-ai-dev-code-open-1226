@@ -107,7 +107,7 @@ npm run dev                # http://localhost:3000
 npm run build && npm run start
 npm run lint               # ESLint (next core-web-vitals + typescript)
 npm run typecheck          # tsc --noEmit
-npm run test:e2e           # Playwright Test, Chromium; startuje `npm run dev`, gdy port 3000 nie odpowiada; tworzy i usuwa konta `e2e-*` w bazie (wymaga WORKSHOP_MODE=true)
+npm run test:e2e           # testy E2E (Playwright), zasady w .claude/rules/e2e-playwright.md
 npm run seed               # tsx prisma/seed.ts
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
 npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
@@ -119,7 +119,7 @@ Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, po
 
 Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
 
-Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Każdy test dostaje własnego użytkownika `e2e-*` z fixture [e2e/fixtures.ts](e2e/fixtures.ts) i usuwa go po sobie. Strony opisują page objecty w [e2e/pages/](e2e/pages), podawane testom jako fixture. Konto `test@shopeasy.pl` nie jest używane przez testy. Testy idą po kolei (`workers: 1`) ze względu na SQLite. Fixture odmawia działania, jeśli `WORKSHOP_MODE` nie jest `true`, i kasuje tylko konta z prefiksem `e2e-`. Testów integracyjnych (Vitest) nadal brak.
+Testy E2E: zasady, struktura i uruchamianie w `.claude/rules/e2e-playwright.md` (ładowane tylko przy plikach E2E). Testów integracyjnych (Vitest) nadal brak.
 
 ## Środowisko
 
@@ -164,6 +164,6 @@ Seed odmawia uruchomienia, jeśli `WORKSHOP_MODE` ≠ `true` lub ścieżka bazy 
 
 ## Narzędzia
 
-- **Testy eksploracyjne i odtwarzanie błędów w przeglądarce zawsze przez serwer Playwright MCP** (`mcp__playwright__*`, skonfigurowany w `.mcp.json`). Nie używaj Claude in Chrome (zablokowany w ustawieniach projektu), wbudowanej przeglądarki ani doraźnych skryptów Playwright. Stały zestaw testów w `e2e/`, uruchamiany przez `npm run test:e2e`, jest dozwolony. Nowe pliki testowe dodawaj do `e2e/`, nie w innych miejscach. Jeśli narzędzia Playwright MCP są niedostępne lub zawodzą — zatrzymaj się i zapytaj użytkownika. Nie przechodź na inne narzędzie i nie pomijaj sprawdzenia.
+- **Testy eksploracyjne i odtwarzanie błędów w przeglądarce zawsze przez serwer Playwright MCP** (`mcp__playwright__*`, skonfigurowany w `.mcp.json`). Nie używaj Claude in Chrome (zablokowany w ustawieniach projektu), wbudowanej przeglądarki ani doraźnych skryptów Playwright. Stały zestaw testów E2E w `e2e/` jest dozwolony (zasady: `.claude/rules/e2e-playwright.md`). Jeśli narzędzia Playwright MCP są niedostępne lub zawodzą — zatrzymaj się i zapytaj użytkownika. Nie przechodź na inne narzędzie i nie pomijaj sprawdzenia.
 - **TWARDA REGUŁA: nigdy nie czytaj, nie otwieraj, nie przeszukuj, nie listuj i nie ładuj niczego z `docs/ai-sessions/`.** Są tam wyeksportowane transkrypcje sesji AI (SpecStory) z danymi wrażliwymi. Dotyczy to każdego narzędzia (Read, Grep, Glob, Bash, PowerShell, subagenci) i dostępu pośredniego, np. `git diff`, `git show`, `cat` na tych plikach. Wyłączaj katalog z przeszukiwania całego repo. Jeśli zadanie wydaje się wymagać jego zawartości — zatrzymaj się i zapytaj użytkownika.
 - `notatki.md` zawiera prywatne notatki z warsztatu.
