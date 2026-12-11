@@ -20,6 +20,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
               { href: '/account/profile', label: 'Profil' },
               { href: '/account/orders', label: 'Historia zamówień' },
               { href: '/account/loyalty', label: 'Program lojalnościowy' },
+              { href: '/account/favorites', label: 'Ulubione' },
             ].map(({ href, label }) => (
               <li key={href}>
                 <Link
