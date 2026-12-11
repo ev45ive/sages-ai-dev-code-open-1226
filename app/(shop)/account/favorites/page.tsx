@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { Badge } from '@/components/ui/badge'
 import { getDbFavoriteProducts } from '@/lib/actions/favorites'
 import { formatPrice } from '@/lib/format'
 
@@ -33,6 +34,12 @@ export default async function FavoritesPage() {
                 </Link>
               </h2>
               <p className="text-lg font-bold text-blue-600">{formatPrice(product.price)}</p>
+              {/* FR-07: out-of-stock products stay on the list but cannot be bought */}
+              {product.stock === 0 && (
+                <Badge variant="destructive" className="self-start">
+                  Niedostępny
+                </Badge>
+              )}
             </div>
           </li>
         ))}
