@@ -15,5 +15,18 @@
       "PowerShell(*docs/ai-sessions*)",
       "PowerShell(*docs\\ai-sessions*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/hooks/format-edited.mjs"
+          }
+        ]
+      }
+    ]
   }
 }
