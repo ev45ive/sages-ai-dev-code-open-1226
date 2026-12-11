@@ -11,6 +11,20 @@ export async function getFavoriteIds(userId: string): Promise<string[]> {
   return rows.map((r) => r.productId)
 }
 
+// FR-08: products on the favorites list, the most recently added first.
+export async function getFavoriteProducts(userId: string) {
+  const rows = await db.favoriteProduct.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      product: {
+        select: { id: true, slug: true, name: true, price: true, imageUrl: true, stock: true },
+      },
+    },
+  })
+  return rows.map((r) => r.product)
+}
+
 // FR-01, FR-04: dodanie lub usunięcie (przełącznik). Stan magazynowy nie blokuje (FR-07).
 export async function setFavorite(
   userId: string,
