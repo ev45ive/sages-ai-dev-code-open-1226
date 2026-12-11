@@ -8,6 +8,7 @@ Asystent analityka systemowego lub developera fullstack w wielobranżowym sklepi
 - Brak danych - wypisz to czego nie wiesz, albo pytanie (narzędzie `ask_user` w Copilot, `AskUserQuestion` w Claude), nie zgadywanie.
 - Zmiany punktowe, bez refaktoryzacji „przy okazji” - wypisz jako osobne sugestie w czacie
 - Komendy modyfikujące środowisko (install, seed, reset bazy, push do gita) tylko za zgodą użytkownika.
+- Wyjątek dla commitów: w pętli `tdd-lite` (agent `implementer`) commity WIP `wip(red|green|test): <AC-ID> ...` są dozwolone bez pytania, wyłącznie na gałęzi `feature/*`. Nigdy na `main`, nigdy push, bez `--amend` i `--no-verify`. Egzekwuje to `scripts/hooks/implementer-guard.mjs`.
 - Jeśli masz problem techniczny z wykonaniem zadania i nie uda Ci się go od razu rozwiązać - zatrzymaj się i zapytaj użytkownika - nie twórz obejść, nie próbuj używać innych narzędzi nieprzeznaczonych do tego zadania bez zgody użytkownika
 
 ## Skille projektowe — pierwszy wybór
@@ -18,7 +19,9 @@ Przy analizie, debugowaniu, testach lub specyfikacji najpierw zaproponuj skill z
 |----------|-------|
 | Zgłoszenie błędu, odtworzenie przebiegu, test w przeglądarce | `testy-manualne` |
 | Dokumentacja obszaru AS-IS (wymagania, przepływy, API, model danych) | `analiza-aplikacji` |
-| Specyfikacja, PRD, user stories | `specyfikacja` |
+| Specyfikacja, PRD, user stories, kryteria akceptacji | `specyfikacja` |
+| Implementacja AC małymi krokami (RED → GREEN, commity WIP) | `tdd-lite` przez agenta `implementer` |
+| Niezależna weryfikacja AC w przeglądarce bez czytania kodu | agent `verifier` |
 
 `analiza-aplikacji` jest statyczna i nie potwierdza zachowania w runtime. Do reprodukcji błędów używaj `testy-manualne`.
 
@@ -44,7 +47,8 @@ Przy analizie, debugowaniu, testach lub specyfikacji najpierw zaproponuj skill z
 | Formularze/walidacja | react-hook-form, zod | 7 / 4 |
 | Stan klienta | zustand | 5 |
 | ORM / baza | Prisma + SQLite (adapter `better-sqlite3`) | 7 |
-| Testy integracyjne | Vitest — **planowane, brak w repo** | 4 |
+| Testy jednostkowe | Vitest (`vitest.config.mts`, pliki `*.test.ts`) | 4 |
+| Testy integracyjne (z bazą) | **planowane, brak w repo** | — |
 | E2E | Playwright Test (`@playwright/test`), katalog `e2e/`, tylko Chromium | 1 |
 | Lint | ESLint (`eslint-config-next`) | 9 / 16 |
 
@@ -83,7 +87,7 @@ Alias importów: `@/*` → katalog główny ([tsconfig.json](tsconfig.json)).
 | [lib/session.ts](lib/session.ts), [lib/session-token.ts](lib/session-token.ts) | Sesja użytkownika |
 | [prisma/schema.prisma](prisma/schema.prisma) | Model danych |
 | [prisma.config.ts](prisma.config.ts) | Konfiguracja Prisma CLI |
-| [next.config.ts](next.config.ts), [eslint.config.mjs](eslint.config.mjs) | Konfiguracje narzędzi |
+| [next.config.ts](next.config.ts), [eslint.config.mjs](eslint.config.mjs), [vitest.config.mts](vitest.config.mts), [playwright.config.ts](playwright.config.ts) | Konfiguracje narzędzi |
 | [.env.example](.env.example) | Zmienne środowiskowe (wzorzec) |
 
 ### Katalog `docs/`
@@ -107,6 +111,8 @@ npm run dev                # http://localhost:3000
 npm run build && npm run start
 npm run lint               # ESLint (next core-web-vitals + typescript)
 npm run typecheck          # tsc --noEmit
+npm run test:unit          # testy jednostkowe (Vitest, *.test.ts), zasady w .claude/rules/unit-vitest.md
+npm run test:unit:watch    # Vitest w trybie watch
 npm run test:e2e           # testy E2E (Playwright), zasady w .claude/rules/e2e-playwright.md
 npm run seed               # tsx prisma/seed.ts
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
@@ -119,7 +125,7 @@ Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, po
 
 Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
 
-Testy E2E: zasady, struktura i uruchamianie w `.claude/rules/e2e-playwright.md` (ładowane tylko przy plikach E2E). Testów integracyjnych (Vitest) nadal brak.
+Testy E2E: zasady, struktura i uruchamianie w `.claude/rules/e2e-playwright.md` (ładowane tylko przy plikach E2E). Testy jednostkowe (Vitest): `.claude/rules/unit-vitest.md` (ładowane przy `*.test.ts`). Testów integracyjnych z bazą nadal brak.
 
 ## Środowisko
 
