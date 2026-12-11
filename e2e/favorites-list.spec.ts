@@ -278,4 +278,22 @@ test.describe('lista ulubionych', () => {
       expect(await favoriteProductIds(testUser.id)).toEqual([TSHIRT.id])
     })
   })
+
+  test('FR-13.AC-1: „Dodaj do koszyka” na liście wkłada 1 sztukę, a produkt zostaje na liście', async ({
+    testUser,
+    loginPage,
+    favoritesPage,
+    cartPage,
+  }) => {
+    await addFavorites(testUser.id, [TSHIRT.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+    await cartPage.expectServerCart({})
+
+    await favoritesPage.addToCartButton(TSHIRT.name).click()
+
+    await cartPage.expectServerCart({ [TSHIRT.id]: 1 })
+    await favoritesPage.expectProductNames([TSHIRT.name])
+    await expect(favoritesPage.heart(TSHIRT.name)).toHaveAttribute('aria-pressed', 'true')
+  })
 })
