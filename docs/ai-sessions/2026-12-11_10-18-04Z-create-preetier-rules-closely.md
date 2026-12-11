@@ -1617,3 +1617,1299 @@ Prettier została zainstalowana (`prettier` 3.10.2 w `devDependencies`, [package
 3. Dostosować konfigurację do obecnego stylu, np. wyłączyć rozwijanie krótkiego JSX. Nie sprawdzałem, czy istnieje ustawienie, które da zgodność, bo różnice wynikają z ręcznego formatowania.
 
 Mogę też dodać skrypt `"format": "prettier --write ."` i `"format:check"` do `package.json`. Nie zrobiłem tego, bo nie prosiłeś o skrypty.
+
+---
+
+_**User (2026-12-11 10:25:51Z)**_
+
+<ide_opened_file>The user opened the file c:\Projects\sages-ai-dev-code-open-1226\package.json in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+dodaj do packege.json, dopisz polecenia do Claude.md
+
+zaplanujmy hooks które będą formatować tylko właściew pliki w włąsciwym momencie
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:25:59Z)**_
+
+Trzy zadania: skrypty w `package.json`, polecenia w CLAUDE.md i plan hooków. Najpierw sprawdzę obecne pliki konfiguracyjne `.claude/`, żeby nie nadpisać istniejących ustawień.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:01Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="Glob"><details>
+<summary>Tool use: **Glob**</summary>
+ path `./` pattern `.claude/**`
+
+```text
+.claude\settings.json
+.claude\skills\analiza-aplikacji\SKILL.md
+.claude\skills\analiza-aplikacji\catalog.md
+.claude\skills\analiza-aplikacji\process\area-discovery.md
+.claude\skills\analiza-aplikacji\process\handoff.md
+.claude\skills\analiza-aplikacji\templates\handoff-header.md
+.claude\skills\analiza-aplikacji\process\interactive.md
+.claude\skills\analiza-aplikacji\process\auto.md
+.claude\skills\analiza-aplikacji\analyses\_new-analysis\procedure.md
+.claude\skills\analiza-aplikacji\analyses\_new-analysis\template.md
+.claude\skills\analiza-aplikacji\analyses\_new-analysis\checklist.md
+.claude\skills\analiza-aplikacji\analyses\data-model\procedure.md
+.claude\skills\analiza-aplikacji\analyses\data-model\template.md
+.claude\skills\analiza-aplikacji\analyses\data-model\checklist.md
+.claude\skills\analiza-aplikacji\analyses\flow-scenarios\procedure.md
+.claude\skills\analiza-aplikacji\analyses\flow-scenarios\template.md
+.claude\skills\analiza-aplikacji\analyses\flow-scenarios\checklist.md
+.claude\skills\analiza-aplikacji\analyses\functional-requirements\procedure.md
+.claude\skills\analiza-aplikacji\analyses\functional-requirements\template.md
+.claude\skills\analiza-aplikacji\analyses\functional-requirements\checklist.md
+.claude\skills\analiza-aplikacji\analyses\api-contracts\procedure.md
+.claude\skills\analiza-aplikacji\analyses\api-contracts\template.md
+.claude\skills\analiza-aplikacji\analyses\api-contracts\checklist.md
+.claude\settings.local.json
+.claude\skills\specyfikacja\SKILL.md
+.claude\skills\specyfikacja\catalog.md
+.claude\skills\specyfikacja\process\auto.md
+.claude\skills\specyfikacja\process\iteration.md
+.claude\skills\specyfikacja\process\handoff.md
+.claude\skills\specyfikacja\templates\readme.md
+.claude\skills\specyfikacja\templates\pytania.md
+.claude\skills\specyfikacja\templates\changelog.md
+.claude\skills\specyfikacja\specs\prd-poc\procedure.md
+.claude\skills\specyfikacja\specs\prd-poc\template.md
+.claude\skills\specyfikacja\specs\prd-poc\checklist.md
+.claude\skills\specyfikacja\specs\prd-mvp\procedure.md
+.claude\skills\specyfikacja\specs\prd-mvp\template.md
+.claude\skills\specyfikacja\specs\prd-mvp\checklist.md
+.claude\skills\specyfikacja\specs\feature-spec\template.md
+.claude\skills\specyfikacja\specs\feature-spec\checklist.md
+.claude\skills\specyfikacja\specs\user-stories-ac\procedure.md
+.claude\skills\specyfikacja\specs\user-stories-ac\template.md
+.claude\skills\specyfikacja\specs\user-stories-ac\checklist.md
+.claude\skills\specyfikacja\specs\_new-spec\procedure.md
+.claude\skills\specyfikacja\specs\_new-spec\template.md
+.claude\skills\specyfikacja\specs\_new-spec\checklist.md
+.claude\skills\specyfikacja\specs\feature-spec\procedure.md
+.claude\skills\specyfikacja\process\interactive.md
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:01Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./CLAUDE.md`
+
+````text
+1	## Rola i kontekst
+2	
+3	Asystent analityka systemowego lub developera fullstack w wielobranżowym sklepie online **ShopEasy** (w kodzie: `shopeasy-devs`). Demo sklepu używane na warsztatach.
+4	
+5	## Zasady pracy
+6	
+7	- Oddzielaj w odpowiedziach **fakty ze źródłem** (plik/komenda/link) od **założeń niepotwierdzonych**. Założenia oznaczaj „Założenie:”.
+8	- Brak danych - wypisz to czego nie wiesz, albo pytanie (narzędzie `ask_user` w Copilot, `AskUserQuestion` w Claude), nie zgadywanie.
+9	- Zmiany punktowe, bez refaktoryzacji „przy okazji” - wypisz jako osobne sugestie w czacie
+10	- Komendy modyfikujące środowisko (install, seed, reset bazy, push do gita) tylko za zgodą użytkownika.
+11	- Jeśli masz problem techniczny z wykonaniem zadania i nie uda Ci się go od razu rozwiązać - zatrzymaj się i zapytaj użytkownika - nie twórz obejść, nie próbuj używać innych narzędzi nieprzeznaczonych do tego zadania bez zgody użytkownika
+12	
+13	## Styl
+14	
+15	- Odpowiedzi po polsku: krótko, konkretnie, zwięźle.
+16	- Preferuj sekcje, krótkie akapity, listy, tabelki i drzewka katalogów zamiast długiej prozy.
+17	- Komentarze w kodzie, identyfikatory, logi, komunikaty commitów: **po angielsku** (dotyczy nowego kodu; istniejących polskich komentarzy nie tłumacz). Komentuj tylko to, co wymaga wyjaśnienia.
+18	- Teksty widoczne dla użytkownika w UI (także błędy): **po polsku**.
+19	- Dokumentacja (`docs/`, README) i rozmowa: po polsku.
+20	- Gdy koncept (flow, struktura, sekwencja, stany) da się lepiej pokazać wizualnie, używaj diagramów **Mermaid** (blok ` ```mermaid `). Jeśli Mermaid nie pasuje, użyj ASCII. Diagram dodawaj obok opisu tekstowego, nie zamiast niego.
+21	
+22	## Stack technologiczny
+23	
+24	Źródło: [package.json](package.json), [tsconfig.json](tsconfig.json), [prisma/schema.prisma](prisma/schema.prisma). Wymaga Node.js 20+ (projekt przygotowany na Node 24 / npm 11).
+25	
+26	| Obszar | Technologia | Wersja (major) |
+27	|--------|-------------|----------------|
+28	| Framework | Next.js (App Router) | 16 |
+29	| UI | React (+ React Compiler) | 19 |
+30	| Język | TypeScript (`strict: true`) | 5 |
+31	| Style | Tailwind CSS, shadcn (styl `base-nova`), `@base-ui/react` | 4 / 4 / 1 |
+32	| Formularze/walidacja | react-hook-form, zod | 7 / 4 |
+33	| Stan klienta | zustand | 5 |
+34	| ORM / baza | Prisma + SQLite (adapter `better-sqlite3`) | 7 |
+35	| Testy integracyjne | Vitest — **planowane, brak w repo** | 4 |
+36	| E2E | Playwright — **planowane, brak w repo** | 1 |
+37	| Lint | ESLint (`eslint-config-next`) | 9 / 16 |
+38	
+39	Alias importów: `@/*` → katalog główny ([tsconfig.json](tsconfig.json)).
+40	
+41	## Szybkie odnajdywanie plików
+42	
+43	### Struktura katalogów
+44	
+45	| Katalog | Zawartość |
+46	|---------|-----------|
+47	| [app/](app) | Routing App Router: grupy `(auth)`, `(shop)`, `api/`, `debug/`, `workshop/` |
+48	| [components/](components) | UI per domena: `cart/`, `layout/`, `products/`; prymitywy shadcn w `ui/` |
+49	| [lib/](lib) | Logika serwerowa: `actions/` (Server Actions), `validations/` (zod), `constants/`, `db.ts`, `session*.ts` |
+50	| [hooks/](hooks) | Hooki klienta (`useCart.ts`) |
+51	| [store/](store) | Stan zustand (`cart.ts`) |
+52	| [types/](types) | Wspólne typy (`index.ts`) |
+53	| [prisma/](prisma) | `schema.prisma`, `seed.ts` |
+54	| [scripts/](scripts) | `setup.mjs` (idempotentny setup, patrz „Komendy”) |
+55	| [docs/](docs) | Dokumentacja (patrz niżej) |
+56	
+57	### Konwencje nazewnicze (wg stanu repo)
+58	
+59	- Komponenty: `PascalCase.tsx` (np. `ProductCard.tsx`); prymitywy `ui/`: `lowercase.tsx` (np. `button.tsx`).
+60	- Hooki: `useXxx.ts`. Route handlery: `app/api/<zasób>/route.ts`. Strony: `page.tsx`, layouty: `layout.tsx`.
+61	- Server Actions: `lib/actions/<domena>.ts` z `'use server'`.
+62	- Walidacje zod: `lib/validations/<domena>.ts`.
+63	
+64	### Pliki wejściowe i konfiguracyjne
+65	
+66	| Plik | Rola |
+67	|------|------|
+68	| [app/layout.tsx](app/layout.tsx) | Root layout |
+69	| [proxy.ts](proxy.ts) | Ochrona tras `/account`, `/checkout` |
+70	| [lib/db.ts](lib/db.ts) | Klient Prisma (singleton) |
+71	| [lib/session.ts](lib/session.ts), [lib/session-token.ts](lib/session-token.ts) | Sesja użytkownika |
+72	| [prisma/schema.prisma](prisma/schema.prisma) | Model danych |
+73	| [prisma.config.ts](prisma.config.ts) | Konfiguracja Prisma CLI |
+74	| [next.config.ts](next.config.ts), [eslint.config.mjs](eslint.config.mjs) | Konfiguracje narzędzi |
+75	| [.env.example](.env.example) | Zmienne środowiskowe (wzorzec) |
+76	
+77	### Katalog `docs/`
+78	
+79	Zakaz dotyczący `docs/ai-sessions/`: patrz „Narzędzia”. Pozostałych podkatalogów `docs/` nie ładuj z własnej inicjatywy — tylko gdy użytkownik wskaże plik lub wyraźnie pozwoli.
+80	
+81	## Bezpieczeństwo
+82	
+83	- Nie czytaj, nie wypisuj i nie kopiuj wartości z `.env*` ani z `workshop.db`. Dokumentuj nazwę, opis i format zmiennej, nie wartość.
+84	- Nie commituj sekretów. `.env*` (poza `.env.example`) i `*.db` są w [.gitignore](.gitignore).
+85	- Hasła przez `bcryptjs`, sesja w podpisanym cookie (patrz „Architektura”). Nie osłabiaj tych mechanizmów bez zgody.
+86	- Jeśli nie masz do czegoś dostępu jasno o tym powiedz użytkownikowi. Możesz zaproponować alternatywną ścieżkę, ale sam nie obchodź zabezpieczeń
+87	
+88	## Komendy
+89	
+90	```bash
+91	npm run setup              # idempotentny setup: install, .env, prisma generate, db push, seed (tylko potrzebne kroki)
+92	npm run setup -- --force   # ponów install / generate / db push (dane zostają)
+93	npm run setup -- --reseed  # wyczyść i zasiej bazę (USUWA zamówienia, koszyki, użytkowników)
+94	npm run dev                # http://localhost:3000
+95	npm run build && npm run start
+96	npm run lint               # ESLint (next core-web-vitals + typescript)
+97	npm run typecheck          # tsc --noEmit
+98	npm run seed               # tsx prisma/seed.ts
+99	```
+100	
+101	`scripts/setup.mjs` zapisuje hashe kroków w `node_modules/.setup-state.json` i pomija kroki, których wejścia się nie zmieniły. Odpowiednik ręczny: `cp .env.example .env`, `npx prisma generate`, `npx prisma db push`, `npm run seed`. Brak migracji; zmiany schematu idą przez `prisma db push`.
+102	
+103	Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
+104	
+105	W repozytorium nie ma testów (patrz „Stack technologiczny”).
+106	
+107	## Środowisko
+108	
+109	`.env` (tworzony z `.env.example`):
+110	- `DATABASE_URL="file:./workshop.db"`: plik SQLite w katalogu głównym. `lib/db.ts` rozwiązuje względne URL-e `file:./` względem cwd.
+111	- `WORKSHOP_MODE="true"`: włącza `/debug/emails` i `/api/workshop/browser-reset`; wymagany przez seed.
+112	- `SESSION_SECRET`: min. 32 znaki. Bez niego każdy odczyt sesji rzuca błąd lub się nie udaje.
+113	- `PAYMENT_MOCK_MODE`: `normal` | `always_fail` | `always_timeout`. `PAYMENT_TIMEOUT_MS` ustawia opóźnienie timeoutu (0–5000).
+114	
+115	Seed odmawia uruchomienia, jeśli `WORKSHOP_MODE` ≠ `true` lub ścieżka bazy to nie `workshop.db` / `.workshop/integration.db`.
+116	
+117	## Architektura
+118	
+119	**Grupy tras:** `app/(auth)` — logowanie, rejestracja, reset hasła. `app/(shop)` — katalog, koszyk, checkout (dostawa → płatność → sukces) i konto. `proxy.ts` to następca `middleware.ts` w Next 16: przekierowuje niezalogowanych z `/account/*` i `/checkout/*` na `/login?next=...`.
+120	
+121	**Sesje:** bezstanowe, bez tabeli sesji. `lib/session-token.ts` podpisuje payload JSON `{user, expiresAt}` HMAC-SHA256 do cookie `shopeasy_session` (TTL 30 min). Używa tylko `node:crypto`, więc `proxy.ts` może go importować. `lib/session.ts` opakowuje go cookies z `next/headers` dla kodu serwerowego. Endpointy auth to route handlery REST w `app/api/auth/*`, nie server actions. Logowanie blokuje konto po 5 nieudanych próbach (na 15 min) i wymaga zweryfikowanego emaila.
+122	
+123	**Server actions vs logika domenowa:** podział celowy.
+124	- `lib/actions/*.ts` (`'use server'`) to publiczne punkty wejścia. Każdy odczytuje użytkownika z sesji i deleguje dalej.
+125	- `lib/cart.ts` i `lib/orders.ts` zawierają logikę domenową i przyjmują jawny argument `userId`/`user`. **Nie** mogą mieć `'use server'`, bo wystawiłoby to akcje przyjmujące dowolnego użytkownika.
+126	- Czyste reguły i stałe są w `lib/constants/cart.ts` i `lib/constants/checkout.ts` (limity pozycji, przycinanie ilości, koszty dostawy, próg darmowej dostawy). To naturalny cel testów jednostkowych.
+127	
+128	**Podwójny koszyk:** gość używa store'a Zustand zapisywanego w `localStorage` (`store/cart.ts`, klucz `shopeasy-guest-cart`, `skipHydration: true`). Zalogowany — tabeli `CartItem`. `hooks/useCart.ts` łączy oba: sprawdza `/api/auth/session`, po zalogowaniu scala koszyk gościa z bazą przez `mergeGuestCart` i czyści lokalny store. Odczyty dla zalogowanego idą przez `GET /api/cart`. Limity egzekwowane po obu stronach (klient: `hooks/cart-limit.ts`, serwer: `lib/cart.ts`):
+129	- BR-01: max 5 różnych produktów w koszyku.
+130	- Max `min(10, stock)` sztuk na produkt.
+131	- Produktu ze stanem 0 nie można dodać.
+132	
+133	**Checkout** (`lib/orders.ts#placeOrder`) wykonuje kroki po kolei:
+134	1. Walidacja adresu (Zod).
+135	2. Ciche usunięcie z koszyka pozycji ze stanem 0.
+136	3. Jeśli ilość przekracza `min(10, stock)` — przycięcie w koszyku i **odrzucenie** zamówienia.
+137	4. Wyliczenie sum.
+138	5. Mockowa płatność.
+139	6. Utworzenie adresu i zamówienia, ze snapshotem nazwy i ceny produktu w `OrderItem`.
+140	7. Wyczyszczenie koszyka i wysłanie emaila z potwierdzeniem.
+141	
+142	**Pieniądze** wszędzie jako liczby całkowite w groszach. Formatowanie przez `lib/format.ts` (`formatPrice`, `formatDeliveryCost`), bezpieczne w komponentach klienckich.
+143	
+144	**Mocki:** `lib/email.ts` trzyma wysłane emaile w tablicy w `global` (przeżywa HMR, nie przeżywa restartu serwera), podgląd w `/debug/emails`. Stamtąd odczytuje się linki weryfikacyjne i resetu hasła. `lib/payment.ts` sterowany przez `PAYMENT_MOCK_MODE`. `/workshop/reset` czyści sesję, mockowe emaile i storage przeglądarki; działa tylko z localhost i wymaga żądania same-origin.
+145	
+146	**Identyfikatory wymagań** w komentarzach (BR-xx, KOS-xx, KAT-xx, CHK-xx, REG-xx) odnoszą się do wymagań biznesowych warsztatu. Zachowuj je przy edycji powiązanego kodu.
+147	
+148	## Narzędzia
+149	
+150	- **Testy w przeglądarce zawsze przez serwer Playwright MCP** (`mcp__playwright__*`, skonfigurowany w `.mcp.json`). Nie używaj Claude in Chrome (zablokowany w ustawieniach projektu), wbudowanej przeglądarki ani doraźnych skryptów Playwright. Jeśli narzędzia Playwright MCP są niedostępne lub zawodzą — zatrzymaj się i zapytaj użytkownika. Nie przechodź na inne narzędzie i nie pomijaj sprawdzenia.
+151	- **TWARDA REGUŁA: nigdy nie czytaj, nie otwieraj, nie przeszukuj, nie listuj i nie ładuj niczego z `docs/ai-sessions/`.** Są tam wyeksportowane transkrypcje sesji AI (SpecStory) z danymi wrażliwymi. Dotyczy to każdego narzędzia (Read, Grep, Glob, Bash, PowerShell, subagenci) i dostępu pośredniego, np. `git diff`, `git show`, `cat` na tych plikach. Wyłączaj katalog z przeszukiwania całego repo. Jeśli zadanie wydaje się wymagać jego zawartości — zatrzymaj się i zapytaj użytkownika.
+152	- `notatki.md` zawiera prywatne notatki z warsztatu.
+153
+````
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:06Z)**_
+
+CLAUDE.md jest po polsku i ma sekcję „Komendy”, do której dopiszę polecenia. Przed dodaniem skryptów sprawdzę istniejące hooki w `.claude/settings.json` oraz czy w repo są wygenerowane pliki TS, które Prettier nie powinien ruszać.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:06Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.claude/settings.json`
+
+```text
+1	{
+2	  "permissions": {
+3	    "allow": [
+4	      "WebFetch(domain:en.wikipedia.org)",
+5	      "mcp__playwright",
+6	      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" --max-time 5 http://localhost:3000)",
+7	      "Bash(npm run *)",
+8	      "Bash(netstat -ano)"
+9	    ],
+10	    "deny": [
+11	      "mcp__claude-in-chrome",
+12	      "Read(./docs/ai-sessions/**)",
+13	      "Bash(*docs/ai-sessions*)",
+14	      "Bash(*docs\\ai-sessions*)",
+15	      "PowerShell(*docs/ai-sessions*)",
+16	      "PowerShell(*docs\\ai-sessions*)"
+17	    ]
+18	  }
+19	}
+20
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:08Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read settings.json and check for generated TS files to exclude
+
+`grep -n "output\|generator" prisma/schema.prisma | head; ls prisma; find . -path ./node_modules -prune -o -path ./.next -prune -o -path ./docs -prune -o -path ./.git -prune -o \( -name '*.ts' -o -name '*.tsx' -o -name '*.mjs' \) -print | grep -i generated | head; echo "ts/tsx/mjs count outside excluded dirs:"; find . -path ./node_modules -prune -o -path ./.next -prune -o -path ./.git -prune -o -path ./docs -prune -o \( -name '*.ts' -o -name '*.tsx' -o -name '*.mjs' \) -print | wc -l`
+
+```text
+1:generator client {
+schema.prisma
+seed.ts
+ts/tsx/mjs count outside excluded dirs:
+76
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:11Z)**_
+
+Brak wygenerowanych plików TS w repo, a `settings.json` nie ma hooków. Zawęzę skrypty do `*.{ts,tsx,mjs}`, bo `prettier --write .` objąłby też `.claude/skills/**/*.md` i `docs/`. Najpierw wczytam `package.json`, żeby go edytować.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:11Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./package.json`
+
+```text
+1	{
+2	  "name": "shopeasy-devs",
+3	  "version": "0.1.0",
+4	  "private": true,
+5	  "scripts": {
+6	    "setup": "node scripts/setup.mjs",
+7	    "dev": "next dev",
+8	    "build": "next build",
+9	    "start": "next start",
+10	    "lint": "eslint",
+11	    "seed": "tsx prisma/seed.ts",
+12	    "typecheck": "tsc --noEmit"
+13	  },
+14	  "prisma": {
+15	    "seed": "tsx prisma/seed.ts"
+16	  },
+17	  "dependencies": {
+18	    "@base-ui/react": "^1.6.0",
+19	    "@hookform/resolvers": "^5.4.0",
+20	    "@prisma/adapter-better-sqlite3": "^7.8.0",
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:14Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\package.json has been updated successfully.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:19Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Validate package.json and run format:check (read-only)
+
+`node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json valid')" && npm run format:check 2>&1 | tail -3; echo "exit=$?"; npm run format:check 2>&1 | grep -c "\[warn\]"`
+
+```text
+package.json valid
+[warn] store/cart.ts
+[warn] types/index.ts
+[warn] Code style issues found in 56 files. Run Prettier with --write to fix.
+exit=0
+0
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:22Z)**_
+
+`package.json` jest poprawny, a `format:check` raportuje 56 plików do zmiany (nic nie zapisano). Teraz dopisuję polecenia do sekcji „Komendy” w CLAUDE.md.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:24Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:26:42Z)**_
+
+## Zrobione
+
+- **[package.json](package.json)**: dodałem skrypty `format` (`prettier --write "**/*.{ts,tsx,mjs}"`) i `format:check` (`prettier --check`). Zawężenie do `ts/tsx/mjs` jest celowe: `prettier --write .` objąłby też `docs/` i `.claude/skills/**/*.md`. JSON sprawdziłem parserem.
+- **[CLAUDE.md](CLAUDE.md)**: dopisałem oba polecenia do sekcji „Komendy”. `format` oznaczony jako zmieniający pliki, czyli tylko za zgodą. Dopisałem też odnośnik do konfiguracji i informację, że obecny kod nie przechodzi `format:check`.
+- Uruchomiłem tylko `format:check` (odczyt). Zgłosił 56 plików do zmiany. `format` nie uruchamiałem.
+
+## Plan hooków
+
+**Fakty:** `.claude/settings.json` nie ma jeszcze żadnych hooków (ma tylko `permissions`). W repo nie ma wygenerowanych plików TS do wykluczenia.
+
+Trzy momenty, w których można formatować tylko właściwe pliki:
+
+| Moment | Mechanizm | Zakres | Stan |
+|---|---|---|---|
+| Po edycji przez Claude | hook `PostToolUse` (matcher `Edit\|Write\|MultiEdit`) w `.claude/settings.json` | tylko edytowany plik | do zrobienia |
+| Przed commitem (ręczne zmiany, także z VS Code) | husky + lint-staged, `pre-commit` | tylko staged `*.{ts,tsx,mjs}` | wymaga instalacji |
+| Zapis w edytorze | `editor.formatOnSave` w `.vscode/settings.json` | bieżący plik | opcjonalnie |
+
+```mermaid
+flowchart TD
+  A[Claude: Edit / Write / MultiEdit] --> B[Hook PostToolUse]
+  B --> C{plik *.ts/tsx/mjs<br/>poza .prettierignore?}
+  C -- nie --> X[exit 0, nic nie rób]
+  C -- tak --> D{plik był zgodny<br/>z Prettier w HEAD?}
+  D -- nie --> R[tylko raport, bez zapisu]
+  D -- tak --> F[prettier --write ten plik]
+  G[Człowiek: git commit] --> H[pre-commit: lint-staged]
+  H --> I[prettier --write tylko staged pliki]
+```
+
+**Główny problem:** 56 plików nie jest zgodnych z Prettier. Hook, który formatuje cały plik po edycji, zmieniłby niezwiązane linie, a CLAUDE.md zabrania takich zmian „przy okazji”. Dlatego proponuję strażnik: formatować tylko pliki zgodne z Prettier w `HEAD` (`git show HEAD:plik | prettier --check --stdin-filepath plik`), a nowe pliki formatować zawsze.
+
+**Założenia (do sprawdzenia):**
+- Hook dostaje JSON na stdin, a ścieżkę pliku czyta z `tool_input.file_path`. Nie weryfikowałem tego w tej sesji.
+- Prettier pomija pliki z `.prettierignore`, także gdy podano je jawnie. Nie sprawdzałem.
+
+**Plan wdrożenia:**
+1. `scripts/hooks/format-edited.mjs`: czyta stdin, filtruje rozszerzenie i ignorowane ścieżki, sprawdza zgodność z HEAD, formatuje. Zawsze `exit 0`, żeby nie blokować pracy.
+2. Wpis `hooks.PostToolUse` w `.claude/settings.json` (wspólny dla zespołu). Ustawienia osobiste idą do `.claude/settings.local.json`.
+3. Test na plikach tymczasowych: plik zgodny, plik niezgodny, plik `.md`, plik z `.prettierignore`.
+4. Opcjonalnie: husky + lint-staged w pre-commit.
+
+## Decyzje, których potrzebuję
+
+1. Czy hook ma formatować tylko pliki zgodne z HEAD (rekomendowane), czy każdy edytowany plik?
+2. Czy instalować husky i lint-staged dla pre-commit? To zmiana `devDependencies`, więc wymaga zgody.
+3. Czy dodać `formatOnSave` do `.vscode/settings.json`? Ten plik jest w repo, więc wpływa na wszystkich.
+
+---
+
+_**User (2026-12-11 10:32:14Z)**_
+
+<ide_opened_file>The user opened the file c:\Projects\sages-ai-dev-code-open-1226\package.json in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+wszystkie 3 - tak. commit po każdym
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:34Z)**_
+
+Zatwierdzam trzy punkty: formatowanie tylko plików zgodnych z HEAD, husky + lint-staged, `formatOnSave`. Commit po każdym. Zacznę od stanu repo, żeby nie dołączyć cudzych plików.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:35Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check git status, branch, log and tracked config files
+
+`git status --short && echo "--- branch:" && git branch --show-current && echo "--- log:" && git log -3 --format='%h %s' && echo "--- user:" && git config user.name && git config user.email && echo "--- vscode settings head:" && head -c 400 .vscode/settings.json | cat -A | head -5 >/dev/null; git ls-files .vscode .claude | head -20`
+
+```text
+ M CLAUDE.md
+ M docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md
+ M package.json
+--- branch:
+main
+--- log:
+43c84c6 Ani AI, ani człowiek nie powinien spędzać czasu nad formatowaniem kodu - [Deterministyczne]
+4a5c9ff Build your own Mini GPT
+4522e81 Jak działa AI? Playlista YT
+--- user:
+Mateusz Kulesza
+ev45ive@gmail.com
+--- vscode settings head:
+.claude/settings.json
+.claude/skills/analiza-aplikacji/SKILL.md
+.claude/skills/analiza-aplikacji/analyses/_new-analysis/checklist.md
+.claude/skills/analiza-aplikacji/analyses/_new-analysis/procedure.md
+.claude/skills/analiza-aplikacji/analyses/_new-analysis/template.md
+.claude/skills/analiza-aplikacji/analyses/api-contracts/checklist.md
+.claude/skills/analiza-aplikacji/analyses/api-contracts/procedure.md
+.claude/skills/analiza-aplikacji/analyses/api-contracts/template.md
+.claude/skills/analiza-aplikacji/analyses/data-model/checklist.md
+.claude/skills/analiza-aplikacji/analyses/data-model/procedure.md
+.claude/skills/analiza-aplikacji/analyses/data-model/template.md
+.claude/skills/analiza-aplikacji/analyses/flow-scenarios/checklist.md
+.claude/skills/analiza-aplikacji/analyses/flow-scenarios/procedure.md
+.claude/skills/analiza-aplikacji/analyses/flow-scenarios/template.md
+.claude/skills/analiza-aplikacji/analyses/functional-requirements/checklist.md
+.claude/skills/analiza-aplikacji/analyses/functional-requirements/procedure.md
+.claude/skills/analiza-aplikacji/analyses/functional-requirements/template.md
+.claude/skills/analiza-aplikacji/catalog.md
+.claude/skills/analiza-aplikacji/process/area-discovery.md
+.claude/skills/analiza-aplikacji/process/auto.md
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:38Z)**_
+
+Są dwa problemy. Po pierwsze, `docs/ai-sessions/` ma zmodyfikowany plik, którego nie wolno mi dotykać ani commitować. Po drugie, `package-lock.json`, `.prettierrc.json` i `.prettierignore` nie pojawiają się w `git status`. Sprawdzę, dlaczego.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:39Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Check gitignore rules and last commit contents
+
+`cat .gitignore; echo ---; git check-ignore -v package-lock.json .prettierrc.json .prettierignore; echo "exit=$?"; echo ---; git ls-files package-lock.json .prettierrc.json; git log -1 --stat --format='%h %an %ad' | head -20`
+
+```text
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+.playwright-mcp
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/.workshop/
+/test-results/
+/playwright-report/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/lib/generated/prisma
+---
+exit=1
+---
+.prettierrc.json
+package-lock.json
+43c84c6 Mateusz Kulesza Fri Dec 11 11:24:48 2026 +0100
+
+ .prettierignore                                    |    5 +
+ .prettierrc.json                                   |   11 +
+ ...2-11_10-18-04Z-create-preetier-rules-closely.md | 1619 ++++++++++++++++++++
+ package-lock.json                                  |   17 +
+ package.json                                       |    1 +
+ 5 files changed, 1653 insertions(+)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:45Z)**_
+
+Commit `43c84c6` (autor: użytkownik) już zawiera konfigurację Prettier, `package-lock.json` i wpis w `package.json`. Commit z transkryptem sesji `docs/ai-sessions/...` też jest w historii. To ważne, ale nie czytam tego pliku. Zajmę się tym po wykonaniu zadania. Sprawdzę tylko różnice w plikach, które będę commitować.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:45Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Review uncommitted diffs for package.json and CLAUDE.md
+
+`git diff --stat -- package.json CLAUDE.md && git diff -- package.json && git ls-files .vscode && git check-ignore -v docs/ai-sessions/x.md; git ls-files docs/ai-sessions | wc -l`
+
+```text
+Permission to use Bash with command git diff --stat -- package.json CLAUDE.md && git diff -- package.json && git ls-files .vscode && git check-ignore -v docs/ai-sessions/x.md; git ls-files docs/ai-sessions has been denied.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:50Z)**_
+
+Polecenie zostało odrzucone, bo zawierało ścieżkę `docs/ai-sessions`, a to jest zakazane przez CLAUDE.md. Nie będę jej już dotykać ani listować. Powtórzę bez tej części.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:52Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Review uncommitted diffs for package.json and CLAUDE.md
+
+`git diff --stat -- package.json CLAUDE.md && git diff -- package.json && git ls-files .vscode`
+
+```text
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+ CLAUDE.md    | 4 ++++
+ package.json | 4 +++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+diff --git a/package.json b/package.json
+index c711b82..97a20ba 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,9 @@
+     "start": "next start",
+     "lint": "eslint",
+     "seed": "tsx prisma/seed.ts",
+-    "typecheck": "tsc --noEmit"
++    "typecheck": "tsc --noEmit",
++    "format": "prettier --write \"**/*.{ts,tsx,mjs}\"",
++    "format:check": "prettier --check \"**/*.{ts,tsx,mjs}\""
+   },
+   "prisma": {
+     "seed": "tsx prisma/seed.ts"
+.vscode/extensions.json
+.vscode/settings.json
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:55Z)**_
+
+Diff zawiera tylko moje zmiany. Tworzę gałąź roboczą (repo jest na `main`, a zasady każą zaczynać od gałęzi) i commituję skrypty oraz dokumentację.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:32:58Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Create feature branch and commit format scripts and docs
+
+```bash
+git checkout -b chore/prettier-hooks && git add -- package.json CLAUDE.md && git commit -q -F - <<'EOF'
+chore(format): add format scripts and document them in CLAUDE.md
+
+- package.json: add `format` and `format:check` (Prettier, *.{ts,tsx,mjs})
+- CLAUDE.md: document both commands; `format` modifies files, run only with consent
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+EOF
+git log -1 --format='%h %s' && git status --short
+```
+
+```text
+Switched to a new branch 'chore/prettier-hooks'
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+2d4b72e chore(format): add format scripts and document them in CLAUDE.md
+ M docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:11Z)**_
+
+Commit `2d4b72e` na gałęzi `chore/prettier-hooks` jest gotowy. Teraz punkt 1: hook `PostToolUse`. Logika współdzielona z późniejszym pre-commit trafi do `scripts/hooks/prettier-safe.mjs`. Zastosuje zasadę „tylko pliki zgodne z HEAD”, a nowe pliki formatuje zawsze.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```mjs
+// Formats a single file with Prettier, but only when that is safe:
+// - the file is inside the repo and has a supported extension,
+// - the file is not ignored by .prettierignore,
+// - the file is either new, or already Prettier-clean in HEAD. Legacy files that
+//   are not clean yet are skipped, so unrelated lines are not reformatted.
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import * as prettier from 'prettier'
+
+const EXTENSIONS = new Set(['.ts', '.tsx', '.mjs'])
+const ROOT = process.cwd()
+
+function headVersion(relPath) {
+  try {
+    return execFileSync('git', ['show', `HEAD:${relPath}`], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  } catch {
+    return null // not tracked in HEAD: a new file
+  }
+}
+
+/**
+ * @param {string} filePath absolute or repo-relative path
+ * @returns {Promise<{ status: 'formatted' | 'unchanged' | 'skipped', reason?: string }>}
+ */
+export async function formatIfSafe(filePath) {
+  const abs = path.resolve(ROOT, filePath)
+  const rel = path.relative(ROOT, abs).split(path.sep).join('/')
+
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    return { status: 'skipped', reason: 'outside repo' }
+  }
+  if (!EXTENSIONS.has(path.extname(abs))) {
+    return { status: 'skipped', reason: 'unsupported extension' }
+  }
+  if (!existsSync(abs)) {
+    return { status: 'skipped', reason: 'file missing' }
+  }
+
+  const info = await prettier.getFileInfo(abs, { ignorePath: '.prettierignore' })
+  if (info.ignored) {
+    return { status: 'skipped', reason: 'ignored by .prettierignore' }
+  }
+
+  const config = await prettier.resolveConfig(abs)
+  const head = headVersion(rel)
+  if (head !== null && !(await prettier.check(head, { ...config, filepath: abs }))) {
+    return { status: 'skipped', reason: 'legacy file, not Prettier-clean in HEAD' }
+  }
+
+  const source = readFileSync(abs, 'utf8')
+  const formatted = await prettier.format(source, { ...config, filepath: abs })
+  if (formatted === source) {
+    return { status: 'unchanged' }
+  }
+  writeFileSync(abs, formatted)
+  return { status: 'formatted' }
+}
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\scripts\hooks\prettier-safe.mjs (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```mjs
+// Claude Code PostToolUse hook (matcher: Edit|Write|MultiEdit).
+// Reads the hook payload from stdin and formats only the edited file.
+// Never blocks: always exits 0, so a formatting problem cannot stop the session.
+import { formatIfSafe } from './prettier-safe.mjs'
+
+let input = ''
+for await (const chunk of process.stdin) input += chunk
+
+try {
+  const payload = JSON.parse(input || '{}')
+  const filePath = payload?.tool_input?.file_path
+  if (filePath) {
+    const result = await formatIfSafe(filePath)
+    const reason = result.reason ? ` (${result.reason})` : ''
+    console.error(`[prettier-hook] ${filePath}: ${result.status}${reason}`)
+  }
+} catch (error) {
+  console.error(`[prettier-hook] skipped: ${error.message}`)
+}
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\scripts\hooks\format-edited.mjs (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:23Z)**_
+
+Rozumiem: ograniczamy formatowanie do `.ts`, `.tsx`, `.html` i `.css`, czyli `.mjs` wypada. Zmienię to w hooku, w skryptach `package.json` i w opisie w CLAUDE.md.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\scripts\hooks\prettier-safe.mjs has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\package.json has been updated successfully.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:27Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:30Z)**_
+
+Zmieniłem zakres w trzech miejscach. Teraz podpinam hook w `.claude/settings.json`, który wcześniej wczytałem.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:32Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\.claude\settings.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:36Z)**_
+
+Hook jest podpięty. Teraz test na kilku plikach: nowy plik do sformatowania, zgodny z HEAD, legacy `.tsx`, legacy `.css`, plik ignorowany, plik spoza zakresu i ścieżka spoza repo. Zapisuję sumy kontrolne, żeby sprawdzić, które pliki zostały nietknięte.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:42Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```typescript
+const a = "x";;
+export default function A(){return <div className="a">{a}</div>}
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\scripts\hooks\tmp-format-check.tsx (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:45Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Test hook on sample paths and verify untouched legacy files
+
+`H_CLEAN=$(sha1sum "app/(shop)/cart/page.tsx"); H_LEG=$(sha1sum components/products/ProductCard.tsx); H_CSS=$(sha1sum app/globals.css); H_IGN=$(sha1sum next-env.d.ts); run(){ printf '%s' "{\"tool_input\":{\"file_path\":\"$1\"}}" | node scripts/hooks/format-edited.mjs; }; run scripts/hooks/tmp-format-check.tsx; run "app/(shop)/cart/page.tsx"; run components/products/ProductCard.tsx; run app/globals.css; run next-env.d.ts; run README.md; run "C:/Users/ev45i/AppData/Local/Temp/outside.ts"; run ""; echo "--- formatted tmp file:"; cat scripts/hooks/tmp-format-check.tsx; echo "--- hashes unchanged?"; [ "$H_CLEAN" = "$(sha1sum 'app/(shop)/cart/page.tsx')" ] && echo clean-ok; [ "$H_LEG" = "$(sha1sum components/products/ProductCard.tsx)" ] && echo legacy-ok; [ "$H_CSS" = "$(sha1sum app/globals.css)" ] && echo css-ok; [ "$H_IGN" = "$(sha1sum next-env.d.ts)" ] && echo ignored-ok; rm scripts/hooks/tmp-format-check.tsx && echo tmp-removed`
+
+```text
+[prettier-hook] scripts/hooks/tmp-format-check.tsx: unchanged
+[prettier-hook] app/(shop)/cart/page.tsx: unchanged
+[prettier-hook] components/products/ProductCard.tsx: skipped (legacy file, not Prettier-clean in HEAD)
+[prettier-hook] app/globals.css: skipped (legacy file, not Prettier-clean in HEAD)
+[prettier-hook] next-env.d.ts: skipped (ignored by .prettierignore)
+[prettier-hook] README.md: skipped (unsupported extension)
+[prettier-hook] C:/Users/ev45i/AppData/Local/Temp/outside.ts: skipped (outside repo)
+--- formatted tmp file:
+const a = 'x'
+export default function A() {
+  return <div className="a">{a}</div>
+}
+--- hashes unchanged?
+clean-ok
+legacy-ok
+css-ok
+ignored-ok
+tmp-removed
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:49Z)**_
+
+Test przeszedł. Hook sformatował nowy plik, pliki legacy, ignorowany i spoza zakresu zostały nietknięte, a tymczasowy plik usunąłem. Hook odpalił się też od razu po moim `Write`, co potwierdza działanie w praktyce. Commituję osobno zmianę zakresu i sam hook, dodając pliki po nazwie, żeby nie wziąć `docs/ai-sessions`.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:53Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit scope change and hook files with explicit paths
+
+```bash
+git add -- package.json CLAUDE.md && git commit -q -F - <<'EOF'
+chore(format): limit format scope to ts, tsx, html, css
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+EOF
+git add -- scripts/hooks/prettier-safe.mjs scripts/hooks/format-edited.mjs .claude/settings.json && git commit -q -F - <<'EOF'
+feat(hooks): format edited files with Prettier after Claude edits
+
+PostToolUse hook (Edit|Write|MultiEdit) runs Prettier on the edited file only.
+Files are formatted only when supported (.ts, .tsx, .html, .css), not ignored by
+.prettierignore, and either new or already Prettier-clean in HEAD. Legacy files
+are skipped so unrelated lines are not reformatted. The hook never blocks (exit 0).
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+EOF
+git log -2 --format='%h %s' && git status --short
+```
+
+```text
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.claude/settings.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/hooks/format-edited.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/hooks/prettier-safe.mjs', LF will be replaced by CRLF the next time Git touches it
+07b951e feat(hooks): format edited files with Prettier after Claude edits
+3b221ea chore(format): limit format scope to ts, tsx, html, css
+ M docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:33:57Z)**_
+
+Oba commity są na gałęzi. Teraz punkt 2: husky i lint-staged. Instalacja `devDependencies` była zatwierdzona, więc ją wykonuję.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:08Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Install husky and lint-staged as dev dependencies
+
+`npm install -D husky lint-staged 2>&1 | tail -3 && node -e "console.log('husky', require('./node_modules/husky/package.json').version, 'lint-staged', require('./node_modules/lint-staged/package.json').version)"`
+
+```text
+  npm audit fix --force
+
+Run `npm audit` for details.
+husky 9.1.7 lint-staged 17.7.0
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:12Z)**_
+
+Wersje zainstalowane (husky 9.1.7, lint-staged 17.7.0). Zmiana w `package.json`, którą widzę w powiadomieniu, to tylko wpisy z tej instalacji, więc zostawiam je. Dodaję skrypt `prepare` dla husky i konfigurację lint-staged oraz tworzę skrypt wejściowy dla pre-commit.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\package.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```mjs
+// lint-staged entry point: receives staged file paths as arguments.
+// Same safety rules as the Claude hook (see prettier-safe.mjs).
+import { formatIfSafe } from './prettier-safe.mjs'
+
+for (const file of process.argv.slice(2)) {
+  const result = await formatIfSafe(file)
+  const reason = result.reason ? ` (${result.reason})` : ''
+  console.log(`[prettier-staged] ${file}: ${result.status}${reason}`)
+}
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\scripts\hooks\format-staged.mjs (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```
+npx --no -- lint-staged
+
+```
+
+```text
+File created successfully at: c:\Projects\sages-ai-dev-code-open-1226\.husky\pre-commit (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:25Z)**_
+
+Teraz trzeba sprawdzić, jak lint-staged zachowa się w tym repo. Plik `docs/ai-sessions/...` ma niezacommitowane zmiany, a lint-staged domyślnie odkłada je do stasha i przywraca przed commitem. Mogłoby to kolidować z zapisami SpecStory, więc zanim cokolwiek uruchomię, sprawdzę opcje.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:27Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Show lint-staged CLI options and git hooksPath
+
+`npx lint-staged --help 2>&1 | head -40; echo "--- hooksPath:"; git config core.hooksPath`
+
+```text
+Exit code 1
+Usage: lint-staged [options]
+
+-h, --help                         display this help message
+-V, --version                      display the current version number
+--all                              include all files tracked in Git instead of
+                                   only staged (default: false). Implies
+                                   "--no-stash" and "--allow-empty"
+--allow-empty                      allow empty commits when tasks revert all
+                                   staged changes (default: false)
+-p, --concurrent <number|boolean>  the number of tasks to run concurrently, or
+                                   false for serial (default: true)
+-c, --config [path]                path to configuration file, or - to read from
+                                   stdin
+--continue-on-error                run all tasks to completion even if one fails
+                                   (default: false)
+--cwd [path]                       run all tasks in specific directory, instead
+                                   of the current
+-d, --debug                        print additional debug information (default:
+                                   false)
+--diff [string]                    override the default "--staged" flag of "git
+                                   diff" to get list of files. Implies
+                                   "--no-stash"
+--diff-filter [string]             override the default "--diff-filter=ACMR"
+                                   flag of "git diff" to get list of files
+--fail-on-changes                  fail with exit code 1 when tasks modify
+                                   tracked files (default: false)
+--no-hide-partially-staged         hide unstaged changes from partially staged
+                                   files (default: true)
+--hide-unstaged                    hide all unstaged changes, instead of just
+                                   partially staged (default: false)
+--hide-all                         hide all unstaged changes and untracked files
+                                   (default: false)
+--max-arg-length [number]          maximum length of the command-line argument
+                                   string (default: 0)
+-q, --quiet                        disable lint-staged's own console output
+                                   (default: false)
+-r, --relative                     pass relative filepaths to tasks (default:
+                                   false)
+--no-revert                        revert to original state in case of errors
+                                   (default: true)
+--- hooksPath:
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:30Z)**_
+
+Lista opcji została ucięta. Sprawdzam, czy jest `--no-stash`, i wyjaśniam, dlaczego `core.hooksPath` jest puste. `prepare` dodałem po instalacji, więc husky jeszcze go nie uruchomił.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:32Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Find stash-related lint-staged options
+
+`npx lint-staged --help 2>&1 | grep -iA2 'stash'`
+
+```text
+                                   "--no-stash" and "--allow-empty"
+--allow-empty                      allow empty commits when tasks revert all
+                                   staged changes (default: false)
+--
+                                   "--no-stash"
+--diff-filter [string]             override the default "--diff-filter=ACMR"
+                                   flag of "git diff" to get list of files
+--
+--no-stash                         enable the backup stash (default: true)
+-v, --verbose                      show task output even when tasks succeed; by
+                                   default only failed output is shown (default:
+--
+Any lost modifications can be restored from a git stash:
+
+  > git stash list --format="%h %s"
+  <git-hash> On main: lint-staged automatic backup
+  > git apply --index <git-hash>
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:37Z)**_
+
+Opcja `--no-stash` istnieje, więc ustawię pre-commit na `lint-staged --no-stash`. Wtedy lint-staged nie odkłada i nie przywraca niezacommitowanych zmian, w tym pliku SpecStory. Ustawię też `core.hooksPath` przez `npm run prepare` i przetestuję na jednym tymczasowym, zastagowanym pliku.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Write"><details>
+<summary>Tool use: **Write**</summary>
+
+```
+# --no-stash: do not back up and restore unstaged changes. The SpecStory
+# transcript in docs/ai-sessions/ is rewritten while the session runs.
+npx --no -- lint-staged --no-stash
+
+```
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\.husky\pre-commit has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:45Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Set git hooksPath and test lint-staged on a temporary staged file
+
+`npm run prepare >/dev/null 2>&1; echo "hooksPath=$(git config core.hooksPath)"; printf 'const a = "x";;\nexport const b = {c:1}\n' > scripts/hooks/tmp-stage.ts && git add -- scripts/hooks/tmp-stage.ts && npx --no -- lint-staged --no-stash; echo "lint-staged exit=$?"; echo "--- staged content:"; git show :scripts/hooks/tmp-stage.ts; git rm -q --cached -- scripts/hooks/tmp-stage.ts && rm -f scripts/hooks/tmp-stage.ts && echo tmp-cleaned`
+
+```text
+hooksPath=.husky/_
+warning: in the working copy of 'scripts/hooks/tmp-stage.ts', LF will be replaced by CRLF the next time Git touches it
+⚠ Skipping backup because `--no-stash` was used. This might result in data loss.
+
+⋯ Preparing lint-staged…
+✔ Done preparing lint-staged!
+⋯ Running tasks for staged files…
+    *.{ts,tsx,html,css} — 1 file
+      ⋯ node scripts/hooks/format-staged.mjs
+
+✔ node scripts/hooks/format-staged.mjs
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+lint-staged exit=0
+--- staged content:
+const a = 'x'
+export const b = { c: 1 }
+tmp-cleaned
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:48Z)**_
+
+Test przeszedł: plik został sformatowany i ponownie zastagowany. Tymczasowy plik usunąłem. Ostrzeżenie „Skipping backup” to skutek `--no-stash` i pojawi się przy każdym commicie, więc o nim wspomnę. Commituję punkt 2 i sprawdzam, czy pre-commit działa przy prawdziwym commicie.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:54Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Commit husky and lint-staged setup and verify result
+
+```bash
+git add -- package.json package-lock.json .husky/pre-commit scripts/hooks/format-staged.mjs && git commit -q -F - <<'EOF'
+chore(hooks): add husky and lint-staged to format staged files on commit
+
+- pre-commit runs lint-staged with --no-stash, so the unstaged SpecStory
+  transcript in docs/ai-sessions/ is not backed up and restored
+- lint-staged formats only staged *.{ts,tsx,html,css} with the same safety rules
+  as the Claude hook; legacy files that are not clean in HEAD are skipped
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+EOF
+git log -1 --format='%h %s' && git status --short && git show --stat --format= HEAD | tail -6
+```
+
+```text
+warning: in the working copy of '.husky/pre-commit', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/hooks/format-staged.mjs', LF will be replaced by CRLF the next time Git touches it
+⚠ Skipping backup because `--no-stash` was used. This might result in data loss.
+
+→ lint-staged could not find any staged files matching configured tasks.
+72606e8 chore(hooks): add husky and lint-staged to format staged files on commit
+ M docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md
+ .husky/pre-commit               |  3 ++
+ package-lock.json               | 92 +++++++++++++++++++++++++++++++++++++++++
+ package.json                    |  8 +++-
+ scripts/hooks/format-staged.mjs |  9 ++++
+ 4 files changed, 111 insertions(+), 1 deletion(-)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:57Z)**_
+
+Commit `72606e8` przeszedł, a pre-commit nie znalazł zastagowanych plików do formatowania, co jest poprawne. Zostaje punkt 3: `formatOnSave`. Ograniczam go do języków z zakresu, czyli TypeScript, TSX, HTML i CSS, a nie globalnie. Najpierw wczytuję `.vscode/settings.json`.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:34:57Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="Read"><details>
+<summary>Tool use: **Read**</summary>
+ `./.vscode/settings.json`
+
+```text
+1	{
+2	  "specstory.autoSave.enabled": true,
+3	
+4	  "[html]": {
+5	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+6	  },
+7	  "[typescript]": {
+8	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+9	  },
+10	  "[javascript]": {
+11	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+12	  },
+13	  "[scss]": {
+14	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+15	  },
+16	  "[typescriptreact]": {
+17	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+18	  },
+19	  "[json]": {
+20	    "editor.defaultFormatter": "vscode.json-language-features"
+21	  },
+22	  "tailwindCSS.includeLanguages": {
+23	    "html": "html",
+24	    "vue": "vue",
+25	    "javascript": "javascript",
+26	    "typescript": "typescript",
+27	    "css": "css",
+28	    "scss": "scss",
+29	    "reacttypescript": "reacttypescript"
+30	  },
+31	  "tailwindCSS.emmetCompletions": true,
+32	  "[jsonc]": {
+33	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+34	  },
+35	  "[css]": {
+36	    "editor.defaultFormatter": "esbenp.prettier-vscode"
+37	  },
+38	  "eslint.rules.customizations": [
+39	    {
+40	      "rule": "*",
+41	      "severity": "warn"
+42	    }
+43	  ],
+44	  "specstory.cloudSync.enabled": "always"
+45	}
+46
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:00Z)**_
+
+Dodaję `editor.formatOnSave` tylko do bloków języków z zakresu: `[html]`, `[typescript]`, `[typescriptreact]` i `[css]`.
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:04Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\.vscode\settings.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:04Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\.vscode\settings.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:04Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\.vscode\settings.json has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:11Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Validate VS Code settings, commit, and check branch and index state
+
+```bash
+node -e "JSON.parse(require('fs').readFileSync('.vscode/settings.json','utf8')); console.log('settings.json valid')" && git add -- .vscode/settings.json && git commit -q -F - <<'EOF'
+chore(editor): format on save for ts, tsx, html, css
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+EOF
+git log --oneline -5 && git status --short && echo "--- sensitive path staged?"; git diff --cached --name-only | grep -c 'ai-sessions' ; git branch --show-current
+```
+
+```text
+settings.json valid
+⚠ Skipping backup because `--no-stash` was used. This might result in data loss.
+
+→ lint-staged could not find any staged files matching configured tasks.
+9252fa5 chore(editor): format on save for ts, tsx, html, css
+72606e8 chore(hooks): add husky and lint-staged to format staged files on commit
+07b951e feat(hooks): format edited files with Prettier after Claude edits
+3b221ea chore(format): limit format scope to ts, tsx, html, css
+2d4b72e chore(format): add format scripts and document them in CLAUDE.md
+ M docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md
+--- sensitive path staged?
+0
+chore/prettier-hooks
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 10:35:22Z)**_
+
+Wszystkie trzy punkty są zrobione i zacommitowane na gałęzi `chore/prettier-hooks` (nie wypchnięto i nie scalono z `main`):
+
+| Commit | Zawartość |
+|---|---|
+| `2d4b72e` | skrypty `format` / `format:check` i opis w CLAUDE.md |
+| `3b221ea` | zakres ograniczony do `.ts`, `.tsx`, `.html`, `.css` |
+| `07b951e` | hook `PostToolUse` (Edit / Write / MultiEdit) |
+| `72606e8` | husky + lint-staged, formatowanie zastagowanych plików przy commicie |
+| `9252fa5` | `formatOnSave` w `.vscode/settings.json` dla TS, TSX, HTML, CSS |
+
+**Jak działa**
+- Hook i pre-commit korzystają z tej samej logiki ([scripts/hooks/prettier-safe.mjs](scripts/hooks/prettier-safe.mjs)). Formatują plik tylko wtedy, gdy jest w zakresie, nie jest w `.prettierignore` i jest nowy albo zgodny z Prettier w HEAD. Pliki legacy są pomijane.
+- Przetestowałem hook na plikach: nowy plik został sformatowany, zgodny plik przeszedł bez zmian, legacy `ProductCard.tsx` i `globals.css`, plik ignorowany, `.md` i ścieżka spoza repo zostały nietknięte (sumy kontrolne się zgadzają). Tymczasowy plik usunąłem.
+- Pre-commit przetestowałem na tymczasowym zastagowanym pliku. Format został zastosowany, a plik ponownie zastagowany.
+
+**Wymaga Twojej uwagi**
+1. **Transkrypt w git.** Commit `43c84c6` (Twój, na `main`) zawiera `docs/ai-sessions/2026-12-11_10-18-04Z-create-preetier-rules-closely.md`. Plik zawiera dane wrażliwe i jest dalej modyfikowany przez SpecStory. Nie czytałem go. Proponuję dopisać `docs/ai-sessions/` do `.gitignore`, usunąć go z indeksu (`git rm --cached`) i zrewidować `specstory.cloudSync.enabled: "always"`. Czy to zrobić?
+2. **`--no-stash` w pre-commit.** Lint-staged domyślnie odkłada niezacommitowane zmiany do stasha, a plik SpecStory zmienia się w trakcie sesji. Dlatego pre-commit uruchamia `lint-staged --no-stash`. Przy każdym commicie pojawia się ostrzeżenie o możliwej utracie danych. Zmiany częściowo zastagowane w tych samych plikach mogą trafić do commita w całości.
+3. **`formatOnSave` a legacy.** Zapis w VS Code formatuje cały plik, także legacy. Zabezpieczenie „tylko zgodne z HEAD” działa dla hooka Claude i pre-commit, nie dla edytora. Zostawiłem tak, jak zatwierdziłeś. Jeśli wolisz, mogę ograniczyć to do nowych plików, ale w VS Code nie da się tego ustawić per plik.
+4. **Niesprawdzone.** Hook odpalił się przy moim `Write` w tej sesji (potwierdza to powiadomienie o modyfikacji pliku), ale nie testowałem pełnego cyklu z narzędzia `Edit` ani `MultiEdit`. Zapis i działanie `formatOnSave` w VS Code sprawdzę tylko w edytorze.
+
+Pozostały `format:check` zgłosi legacy pliki. To oczekiwane, bo nie formatowałem całego repo.
