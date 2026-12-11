@@ -93,7 +93,7 @@ flowchart TD
 
 1. Nazwa sesji: argument skilla albo pytanie `AskUserQuestion`. Slug małymi literami, myślniki.
 2. Skopiuj `szablony/sesja.md` do `docs/testy-manualne/<YYYY-MM-DD>-<slug>.md` i wypełnij rolę, cel, środowisko i dane testowe (bez wartości haseł).
-3. Sprawdź `http://localhost:3000` (np. `Invoke-WebRequest`). Jeśli nie odpowiada, uruchom `npm run dev` w tle. Nie uruchamiaj `setup`, `seed`, `--reseed` ani migracji bez zgody.
+3. Adres aplikacji: pole `baseUrl` z `.worktree.json`, a gdy pliku nie ma, `http://localhost:3000`. W worktree zastępuje on port 3000 wszędzie w tym skillu. Sprawdź go (np. `Invoke-WebRequest`). Jeśli nie odpowiada, uruchom `npm run dev` w tle. Nie uruchamiaj `setup`, `seed`, `--reseed` ani migracji bez zgody.
 4. Otwórz stronę przez `mcp__playwright__browser_navigate` (nie zamykaj przeglądarki).
 
 ### 2. Wstrzyknięcie trackera

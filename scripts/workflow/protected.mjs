@@ -8,12 +8,14 @@ export const PROTECTED_DIRS = [
   '.workflow/',
   'scripts/hooks/',
   'scripts/workflow/',
+  'scripts/worktree/',
 ]
 
 export const PROTECTED_FILES = [
   'CLAUDE.md',
   '.gitignore',
   '.mcp.json',
+  '.worktree.json',
   'package.json',
   'package-lock.json',
   'vitest.config.mts',

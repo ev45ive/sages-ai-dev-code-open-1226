@@ -98,6 +98,14 @@ if (tool === 'Bash') {
       /\bnpm\s+run\s+(-s\s+|--silent\s+)?workflow\b|scripts\/workflow\/cli/,
       'workflow state is managed by the orchestrator',
     ],
+    [
+      /\bnpm\s+run\s+(-s\s+|--silent\s+)?wt\b|scripts\/worktree\/wt/,
+      'worktrees are managed by the orchestrator',
+    ],
+    [
+      /\bprisma\s+generate\b/,
+      'the Prisma client may be shared with other worktrees; report a schema change as BLOCKED',
+    ],
     [/(^|[\s/\\'"])\.env(?!\.example)(\.[\w-]+)?\b/, 'access to .env files is not allowed'],
     [/\bworkshop\.db\b/, 'access to the database file is not allowed'],
   ]

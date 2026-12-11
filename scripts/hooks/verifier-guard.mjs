@@ -2,8 +2,9 @@
 // The verifier checks acceptance criteria as a black box, so it must not see application code:
 // - Read: only specs, manual-test docs and the manual-test skill (tracker, templates).
 // - Write/Edit: only its own reports in docs/testy-manualne/.
-// - Browser navigation: only the local app, without Next.js internals (source maps, chunks).
+// - Browser navigation: only the local app (in a worktree: its own port from .worktree.json), without Next.js internals (source maps, chunks).
 import path from 'node:path'
+import { CONFIG_FILE, DEFAULT_URL, readConfig } from '../worktree/lib.mjs'
 
 const READ_ALLOWED = [
   'docs/specyfikacje/',
@@ -12,7 +13,6 @@ const READ_ALLOWED = [
 ]
 const WRITE_ALLOWED = ['docs/testy-manualne/']
 const ALWAYS_DENIED = ['docs/ai-sessions/']
-const APP_ORIGIN = 'http://localhost:3000'
 
 const deny = (reason) => {
   process.stdout.write(
@@ -40,6 +40,7 @@ const tool = input.tool_name ?? ''
 const toolInput = input.tool_input ?? {}
 const cwd = input.cwd ?? process.cwd()
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? cwd
+const APP_ORIGIN = readConfig(projectDir)?.baseUrl ?? DEFAULT_URL
 
 // Project-relative path with forward slashes; lowercased on Windows (case-insensitive FS).
 const toProjectPath = (p) => {
@@ -54,7 +55,8 @@ if (tool === 'Read' || tool === 'Write' || tool === 'Edit') {
   if (rel.startsWith('..') || path.isAbsolute(rel)) deny(`path outside the project: ${filePath}`)
   if (ALWAYS_DENIED.some((d) => rel.startsWith(d))) deny(`forbidden path: ${rel}`)
   const allowed = tool === 'Read' ? READ_ALLOWED : WRITE_ALLOWED
-  if (!allowed.some((d) => rel.startsWith(d))) {
+  const isConfig = tool === 'Read' && rel === CONFIG_FILE
+  if (!isConfig && !allowed.some((d) => rel.startsWith(d))) {
     deny(
       `${tool} not allowed for ${rel}; verifier works without reading application code (allowed: ${allowed.join(', ')})`
     )

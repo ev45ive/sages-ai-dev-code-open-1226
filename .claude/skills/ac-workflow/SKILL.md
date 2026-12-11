@@ -32,6 +32,8 @@ npm run -s workflow -- usage <slug>                # czas, agenci, tokeny i kosz
 - `decision` to dosłowna odpowiedź użytkownika. Nie wpisuj własnej.
 - Linia `usage:` po każdym zdarzeniu to szacunek z logów sesji wg cennika API, a nie rachunek. `no data` nie blokuje pracy.
 
+**Worktree:** gdy obok działa inna sesja albo użytkownik chce pracować w katalogu głównym, zaproponuj przed startem `npm run -s wt -- new <slug>` i dalszą pracę w nowym oknie VS Code otwartym w katalogu worktree. Sesja z katalogu głównego nie może prowadzić worktree: hooki zablokują implementera. `<slug>` worktree i workflow mają być takie same.
+
 **Start:** `status <slug>`. Jeśli workflow istnieje, kontynuuj od podanej fazy. Jeśli nie, `init <slug>`. Argument `status`: pokaż stan i zakończ.
 
 ## Fazy
@@ -59,8 +61,8 @@ Skill `specyfikacja` w trybie `auto feature-spec <slug>-v1`. Brak opisu funkcji:
 Ta sama czynność: przed implementacją pokazuje, co już działa, po niej sprawdza wynik.
 
 1. **Preflight:**
-   - `curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 http://localhost:3000` zwraca 200. Jeśli nie, `npm run dev` w tle. Cudzego procesu nie zabijaj bez zgody.
-   - Zamknij przeglądarkę w tej sesji (`mcp__playwright__browser_close`), bo profil Playwright MCP jest jeden. Inaczej verifier dostanie „Browser is already in use”.
+   - Adres aplikacji: `baseUrl` z `.worktree.json`, a gdy pliku nie ma, `http://localhost:3000`. `curl -s -o /dev/null -w "%{http_code}\n" --max-time 5 <adres>` zwraca 200. Jeśli nie, `npm run dev` w tle. Cudzego procesu nie zabijaj bez zgody.
+   - Zamknij przeglądarkę w tej sesji (`mcp__playwright__browser_close`), bo verifier używa tego samego serwera Playwright MCP. Zaczyna wtedy od czystej przeglądarki.
 2. Uruchom agenta `verifier`. Prompt to **dokładnie JSON z `handoff`**, nic więcej: bez historii, opisu zmian i oczekiwań.
 3. Przepisz wynik każdego AC, bez własnej oceny. Klasa → `issue`:
 
@@ -82,7 +84,7 @@ Ta sama czynność: przed implementacją pokazuje, co już działa, po niej spra
 - Potem `triaged`. Kod sam wybiera: AC-spec → AC, implementacja → IMPLEMENT, reszta → weryfikacja.
 
 ### IMPLEMENT
-1. Gałąź `feature/<slug>`: jeśli jej nie ma, `git switch -c feature/<slug>` z `main`.
+1. Gałąź `feature/<slug>` (worktree ma ją od razu): jeśli jej nie ma, `git switch -c feature/<slug>` z `main`.
 2. Agent `implementer` z promptem: JSON z `handoff`.
 3. Raport: `AC-SPEC` → issue `ac-spec`, `BLOCKED` → `environment`. Oba wpisz do `issues`.
 4. CLI sprawdza gałąź, HEAD, niezacommitowany kod i chronione pliki (AC, `.claude/`, hooki, konfiguracja). Zmieniony chroniony plik: pokaż użytkownikowi i zapytaj, odpowiedź wpisz w `protectedDecision`.
@@ -107,7 +109,7 @@ npm run test:e2e
 1. Wyniki AC do `03-metody-weryfikacji.md`, changelog, status specyfikacji.
 2. Szkic AS-IS: skill `analiza-aplikacji`, tylko zmieniony obszar.
 3. W tekście: tabela AC → wynik → dowód, lista commitów WIP, zmienione pliki, sugestie poza zakresem, otwarte P#, tabela z `usage <slug>` (jako szacunek).
-4. AskUserQuestion: „Akceptuję” / „Odrzucam (wskaż AC)”. Osobno: jak scalić (squash na `main` / zostaw gałąź). Commit inny niż WIP, merge i push tylko za zgodą.
+4. AskUserQuestion: „Akceptuję” / „Odrzucam (wskaż AC)”. Osobno: jak scalić (squash na `main` / zostaw gałąź). Commit inny niż WIP, merge i push tylko za zgodą. W worktree: merge w katalogu głównym, potem `npm run -s wt -- rm <slug>` także z katalogu głównego (zachowuje gałąź i stan workflow).
 
 → `accepted {"decision":"..."}` albo `rejected {"issues":[{"id":"...","issue":"implementation","note":"..."}],"decision":"..."}`
 

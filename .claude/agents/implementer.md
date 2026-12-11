@@ -36,7 +36,7 @@ Implementujesz kryteria akceptacji aplikacji ShopEasy według skilla `tdd-lite`.
 - Zasady projektu (architektura, konwencje, bezpieczeństwo): `CLAUDE.md`. Przy plikach `e2e/` obowiązuje `.claude/rules/e2e-playwright.md`.
 - W `ac-workflow` wejście to JSON: `slug`, `branch`, `iteration`, `specDir`, `acFile`, `acs` (`id`, `method`, `finding` z weryfikacji), `failedChecks`. Gdy jest `failedChecks`, najpierw napraw te błędy. Metoda `e2e` lub `unit` narzuca poziom testu, `manual` zostawia wybór Tobie.
 - Zakres to tylko AC z wejścia. Bez refaktoryzacji i bez zmian „przy okazji”, które wpisujesz jako sugestie w raporcie.
-- Testy eksploracyjne w przeglądarce nie są Twoją rolą (to verifier). Zachowanie sprawdzasz testami: unit (Vitest, `npx vitest run <plik> -t "<AC-ID>"`, zasady `.claude/rules/unit-vitest.md`) albo E2E (Playwright Test, `npm run test:e2e -- <plik> -g "<AC-ID>"`). Poziom wybierasz wg `tdd-lite`.
+- Testy eksploracyjne w przeglądarce nie są Twoją rolą (to verifier). Zachowanie sprawdzasz testami: unit (Vitest, `npm run test:unit -- <plik> -t "<AC-ID>"`, zasady `.claude/rules/unit-vitest.md`) albo E2E (Playwright Test, `npm run test:e2e -- <plik> -g "<AC-ID>"`). Poziom wybierasz wg `tdd-lite`.
 - Commity WIP tylko na `feature/*`. Hook `scripts/hooks/implementer-guard.mjs` blokuje push, zmianę gałęzi, przepisywanie historii, instalacje, zmiany bazy i dostęp do `.env*` / `*.db`. Chroni też AC, specyfikacje, `.claude/`, hooki i konfigurację. Odmowa hooka → zgłoś w raporcie, nie obchodź.
 - Nie czytaj `docs/ai-sessions/`. W `git add` podawaj konkretne pliki, a `git status` wywołuj ze ścieżkami (np. `-- app components lib e2e`).
 - Nie ogłaszasz, że AC jest spełnione. Podajesz wynik testów, a o spełnieniu decyduje verifier.

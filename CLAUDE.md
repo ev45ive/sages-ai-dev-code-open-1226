@@ -9,6 +9,7 @@ Asystent analityka systemowego lub developera fullstack w wielobranżowym sklepi
 - Zmiany punktowe, bez refaktoryzacji „przy okazji” - wypisz jako osobne sugestie w czacie
 - Komendy modyfikujące środowisko (install, seed, reset bazy, push do gita) tylko za zgodą użytkownika.
 - Wyjątek dla commitów: w pętli `tdd-lite` (agent `implementer`) commity WIP `wip(red|green|test): <AC-ID> ...` są dozwolone bez pytania, wyłącznie na gałęzi `feature/*`. Nigdy na `main`, nigdy push, bez `--amend` i `--no-verify`. Egzekwuje to `scripts/hooks/implementer-guard.mjs`.
+- Wyjątek dla worktree: `npm run -s wt -- new` może bez pytania wykonać `prisma db push` i seed, wyłącznie w bazie tworzonego worktree. Baza w katalogu głównym nadal wymaga zgody.
 - Jeśli masz problem techniczny z wykonaniem zadania i nie uda Ci się go od razu rozwiązać - zatrzymaj się i zapytaj użytkownika - nie twórz obejść, nie próbuj używać innych narzędzi nieprzeznaczonych do tego zadania bez zgody użytkownika
 
 ## Skille projektowe — pierwszy wybór
@@ -68,7 +69,7 @@ Alias importów: `@/*` → katalog główny ([tsconfig.json](tsconfig.json)).
 | [store/](store) | Stan zustand (`cart.ts`) |
 | [types/](types) | Wspólne typy (`index.ts`) |
 | [prisma/](prisma) | `schema.prisma`, `seed.ts` |
-| [scripts/](scripts) | `setup.mjs` (idempotentny setup, patrz „Komendy”), `hooks/` (hooki agentów i Prettier), `workflow/` (maszyna stanów `ac-workflow`) |
+| [scripts/](scripts) | `setup.mjs` (idempotentny setup, patrz „Komendy”), `hooks/` (hooki agentów i Prettier), `workflow/` (maszyna stanów `ac-workflow`), `worktree/` (worktree per funkcja, `npm run dev`) |
 | [docs/](docs) | Dokumentacja (patrz niżej) |
 
 ### Konwencje nazewnicze (wg stanu repo)
@@ -117,6 +118,7 @@ npm run test:unit:watch    # Vitest w trybie watch
 npm run test:e2e           # testy E2E (Playwright), zasady w .claude/rules/e2e-playwright.md
 npm run seed               # tsx prisma/seed.ts
 npm run -s workflow -- status  # stan ac-workflow (fazy, AC), pełny opis w .claude/skills/ac-workflow/SKILL.md
+npm run -s wt -- list      # worktree per funkcja: new <slug> | list | deps <slug> | rm <slug>, zasady w sekcji „Worktree”
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
 npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
 ```
@@ -138,6 +140,17 @@ Testy E2E: zasady, struktura i uruchamianie w `.claude/rules/e2e-playwright.md` 
 - `PAYMENT_MOCK_MODE`: `normal` | `always_fail` | `always_timeout`. `PAYMENT_TIMEOUT_MS` ustawia opóźnienie timeoutu (0–5000).
 
 Seed odmawia uruchomienia, jeśli `WORKSHOP_MODE` ≠ `true` lub ścieżka bazy to nie `workshop.db` / `.workshop/integration.db`.
+
+## Worktree
+
+Jeden worktree na funkcję: `.claude/worktrees/<slug>`, gałąź `feature/<slug>`, własny port (od 3101), `.env` i baza. `node_modules` jest wspólne z katalogiem głównym. Port i adres zapisuje `.worktree.json`.
+
+- Sesję Claude uruchamiaj w katalogu worktree (nowe okno VS Code). Hooki agentów nie działają z sesji w katalogu głównym, także po `EnterWorktree`.
+- **Nigdy nie używaj `git worktree remove` ani usuwania worktree z VS Code.** Na Windows idą za junctions z `.next` i kasują główne `node_modules`. Usuwaj przez `npm run -s wt -- rm <slug>`.
+- Nie linkuj `node_modules` i nie włączaj `worktree.symlinkDirectories`.
+- Przed zmianą `package-lock.json` lub `prisma/schema.prisma` w worktree: `npm run -s wt -- deps <slug>`. Inaczej `prisma generate` nadpisze klienta w katalogu głównym.
+- Ciasteczka na `localhost` są wspólne dla wszystkich portów, więc ręcznie testuj każdy worktree w osobnym profilu przeglądarki.
+- Serwer uruchamiaj przez `npm run dev`, nie `npx next dev`. Na Windows start raz z `c:\`, raz z `C:\` na tym samym `.next` mnoży procesy CSS Turbopacka aż do wyczerpania pamięci. `dev.mjs` wymusza `C:\`. Po takim zdarzeniu usuń `.next`.
 
 ## Architektura
 

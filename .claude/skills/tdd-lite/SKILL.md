@@ -29,7 +29,7 @@ W `ac-workflow` te pola są w JSON z handoffu (`finding` to niespójność, `fai
 
 - **Logika z bazą** (`lib/cart.ts`, `lib/orders.ts` z Prismą) nie ma jeszcze testów integracyjnych. Jeśli AC jest obserwowalne w UI, użyj E2E. Jeśli nie, status `BLOCKED: wymaga testów integracyjnych`.
 - Jedno AC może mieć test na obu poziomach (reguła w unit + zachowanie w E2E), ale RED zaczynaj od najtańszego, który sprawdza AC.
-- Uruchamianie: unit `npx vitest run <plik> -t "<AC-ID>"`, E2E `npm run test:e2e -- <plik> -g "<AC-ID>"`.
+- Uruchamianie: unit `npm run test:unit -- <plik> -t "<AC-ID>"`, E2E `npm run test:e2e -- <plik> -g "<AC-ID>"`.
 - Tytuł testu zaczyna się od ID AC: `test('FR-05.AC-1: konto zawiera ulubione gościa po zalogowaniu', ...)`. Dzięki temu da się go uruchomić filtrem `-g "FR-05.AC-1"` i powiązać z AC.
 
 ## Pętla dla jednego AC

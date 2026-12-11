@@ -24,6 +24,7 @@ Zasady obowiązują przy pracy z plikami `*.test.ts` i z `vitest.config.mts`. Og
 
 ## Uruchamianie
 
-- Wszystkie: `npm run test:unit` (`vitest run`, przechodzi także bez plików testów).
+- Wszystkie: `npm run test:unit` (`vitest run` przez `scripts/worktree/test-unit.mjs`, przechodzi także bez plików testów).
 - Tryb watch: `npm run test:unit:watch`.
-- Jeden plik lub test: `npx vitest run lib/constants/cart.test.ts -t "FR-05.AC-3"`.
+- Jeden plik lub test: `npm run test:unit -- lib/constants/cart.test.ts -t "FR-05.AC-3"`.
+- Nie uruchamiaj `npx vitest` bezpośrednio: z katalogu `c:\` (mała litera) Vitest ładuje się dwa razy i nie wykonuje żadnego testu. Wrapper wymusza `C:\`.
