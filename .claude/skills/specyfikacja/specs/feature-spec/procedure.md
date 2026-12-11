@@ -4,7 +4,7 @@ Cel: opisać jedną funkcję w istniejącym obszarze (np. koszyk, checkout). Naj
 
 ## Pytania konfiguracyjne (AskUserQuestion, maks. 4 na turę)
 
-1. Która funkcja i w którym obszarze? (np. „koszyk: zmiana ilości”)
+1. Która funkcja i w którym obszarze? (np. „koszyk: zmiana ilości”) — zadane już w kroku 1 interaktywnego (`process/interactive.md`); pomiń, jeśli odpowiedź jest znana.
 2. Co zmienia się względem stanu obecnego? (nowe / zmiana / usunięcie)
 3. Kto jest aktorem i w którym miejscu aplikacji (gość / zalogowany)?
 4. Czy są już reguły lub limity w kodzie, które trzeba zachować?

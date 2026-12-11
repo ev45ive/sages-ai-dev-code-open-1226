@@ -8,7 +8,8 @@ Domyślny tryb. Skill prowadzi użytkownika przez tury; każda tura kończy się
 2. Sprawdź `docs/specyfikacje/*/00-README.md`. Jeśli są specyfikacje ze statusem innym niż `zweryfikowana`, zaproponuj wznowienie (AskUserQuestion: lista slugów + „nowa”).
 3. Przy nowej specyfikacji zapytaj (AskUserQuestion, pomiń pytania, na które podano odpowiedź w argumencie):
    - rodzaj (z `catalog.md`, tylko `ready`),
-   - slug (np. `koszyk-v1`), małe litery, myślniki,
+   - nazwę funkcji i obszar (np. „zmiana ilości” / „koszyk”): pytanie przez AskUserQuestion z opcją „Other” (wpisanie własnej wartości),
+   - slug: skill proponuje go sam z nazwy funkcji i obszaru (małe litery, myślniki, np. `koszyk-zmiana-ilosci-v1`) i zatwierdza przez AskUserQuestion (opcje: „Zatwierdź”, „Zmień” — wtedy użytkownik wpisuje własny slug),
    - fazę (PoC / MVP / kolejna), jeśli rodzaj tego wymaga,
    - źródła wejściowe: analiza z `docs/analizy/`, plik, opis w rozmowie, „brak”.
 
