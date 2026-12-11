@@ -4,8 +4,7 @@
 
 | ID | Pytanie | Dotyczy | Właściciel | Status |
 |----|---------|---------|------------|--------|
-| P3 | Czy karta produktu po dodaniu do ulubionych zmienia wygląd (np. ikonę serca)? | 02 | Mateusz Kulesza | otwarte |
-| P4 | Czy stan ulubionych ma być widoczny poza katalogiem (np. strona konta)? | 01, 02 | Mateusz Kulesza | otwarte |
+| P4 | Czy stan ulubionych ma być widoczny poza katalogiem (np. strona konta)? | 01, 02 | Mateusz Kulesza | odłożone (TBD) |
 
 ## Rozstrzygnięte (P# → D#)
 
@@ -13,6 +12,7 @@
 |----|-----------|----|
 | P1 | Nowa funkcja (kod nie ma ulubionych; jedyne trafienie grep to tekst w `app/(shop)/page.tsx:12`) | D7 |
 | P2 | Zalogowany: na koncie. Gość: lokalnie w przeglądarce, przeniesienie po zalogowaniu (jak koszyk) | D8 |
+| P3 | Tak: ikona serca wypełnia się po dodaniu do ulubionych | D9 |
 
 ## Decyzje (D#)
 
@@ -26,6 +26,7 @@
 | D6 | Brak istniejących reguł do zachowania | 2026-12-11 | odpowiedź w rozmowie |
 | D7 | Typ zmiany: nowa funkcja (zamiast „zmiana istniejącej”) | 2026-12-11 | P1, odpowiedź w rozmowie |
 | D8 | Przechowywanie: zalogowany na koncie, gość lokalnie, przeniesienie po zalogowaniu (jak koszyk) | 2026-12-11 | P2, odpowiedź w rozmowie |
+| D9 | Karta produktu: ikona serca wypełnia się po dodaniu do ulubionych | 2026-12-11 | P3, odpowiedź w rozmowie |
 
 ## Założenia
 

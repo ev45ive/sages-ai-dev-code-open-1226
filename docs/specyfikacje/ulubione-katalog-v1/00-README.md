@@ -27,13 +27,14 @@ Zalogowany i niezalogowany użytkownik może dodać produkt z katalogu/karty pro
 | D6 | Pytania konfiguracyjne: „czy są istniejące reguły do zachowania” = Nie | odpowiedź w rozmowie |
 | D7 | Typ zmiany: nowa funkcja (kod nie ma ulubionych; wcześniej wybrano „zmiana istniejącej”) | P1, odpowiedź w rozmowie |
 | D8 | Przechowywanie: zalogowany na koncie, gość lokalnie w przeglądarce, przeniesienie po zalogowaniu (jak koszyk) | P2, odpowiedź w rozmowie |
+| D9 | Karta produktu: ikona serca wypełnia się po dodaniu do ulubionych | P3, odpowiedź w rozmowie |
 
 ## Indeks sekcji
 
 | Plik | Status | Wersja | Ostatnia zmiana |
 |------|--------|--------|-----------------|
 | 01-kontekst-stan-obecny.md | TBD (odłożona, szkic w pliku) | v0.1 | 2026-12-11 |
-| 02-zachowanie-docelowe.md | TBD | v0.1 | 2026-12-11 |
+| 02-zachowanie-docelowe.md | zatwierdzona | v0.2 | 2026-12-11 |
 | 03-przeplywy-stany.md | TBD | v0.1 | 2026-12-11 |
 | 04-reguly-biznesowe.md | TBD | v0.1 | 2026-12-11 |
 | 05-wyjatki-komunikaty.md | TBD | v0.1 | 2026-12-11 |

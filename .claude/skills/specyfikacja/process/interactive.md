@@ -28,7 +28,9 @@ Pętla dla każdej sekcji z `specs/<rodzaj>/template.md`:
 1. **Stan wejściowy.** Pokaż, co już jest (źródło) i czego brakuje.
 2. **Pytania.** Zadaj 1–3 pytania w AskUserQuestion albo w tekście, gdy odpowiedź jest otwarta. Odpowiedzi → `D#`, brak odpowiedzi → `P#`.
 3. **Szkic sekcji.** Napisz sekcję wg `template.md`. Założenia oznacz „Założenie:”.
-4. **Zatwierdzenie.** Zapytaj: zatwierdzić / poprawić / odłożyć. Odłożona sekcja dostaje `TBD` w pliku.
+4. **Zatwierdzenie.** Zapytaj AskUserQuestion o decyzję: „Zatwierdź” / „Popraw (wskaż co)” / „Odłóż” / „Pokaż wyjaśnienie” (opcja czwarta, obok trzech pozostałych). Odłożona sekcja dostaje `TBD` w pliku.
+   - **Wyjaśnienie na żądanie.** Plik wyjaśnienia tworzysz tylko, gdy użytkownik wybrał „Pokaż wyjaśnienie”. Wg [templates/wyjasnienie.md](../templates/wyjasnienie.md), w katalogu tymczasowym (scratchpad), z pełną ścieżką w tekście. Po pokazaniu pliku zapytaj znowu: „Zatwierdź” / „Zmień (wskaż co)” / „Wyjaśnij coś innego (wskaż co)”. Pętla trwa, aż użytkownik podejmie decyzję.
+   - **Sprzątanie.** Po podjęciu decyzji (zatwierdzenie, zmiana, odłożenie) usuń wszystkie pliki wyjaśnień utworzone w tej turze. Pliki są tymczasowe.
 5. **Zapis.** Zapisz sekcję, zaktualizuj `pytania.md` i changelog.
 6. **Samokontrola.** Przejdź przez `checklist.md` dla tej sekcji i zgłoś braki.
 
