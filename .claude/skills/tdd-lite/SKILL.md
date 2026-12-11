@@ -18,7 +18,7 @@ Implementacja „od AC do zielonego testu” małymi krokami. Każde AC to osobn
 | Poziom testu per AC | z `03-metody-weryfikacji.md` albo od orkiestratora | nie |
 | Niespójności z verifiera | `N-1: FR-05.AC-1, implementacja, ...` | przy powrocie do RED |
 
-Brak wymaganego pola albo aktywna gałąź inna niż `feature/*` → zakończ bez zmian i zgłoś to w raporcie.
+W `ac-workflow` te pola są w JSON z handoffu (`finding` to niespójność, `failedChecks` to czerwone CHECK). Brak wymaganego pola albo aktywna gałąź inna niż `feature/*` → zakończ bez zmian i zgłoś to w raporcie.
 
 ## Wybór poziomu testu
 
@@ -68,7 +68,7 @@ Test przechodzi od razu (zachowanie już jest): commit `wip(test): FR-xx.AC-n ch
 
 ## Commity i środowisko
 
-- Commity WIP bez pytania **tylko na gałęzi `feature/*`** (wyjątek z CLAUDE.md). Nigdy `main`, nigdy `push`, bez `--amend` i `--no-verify`. W commicie dodaj linię atrybucji zgodnie z instrukcją środowiska, jeśli ją masz.
+- Commity WIP bez pytania **tylko na gałęzi `feature/*`** (wyjątek z CLAUDE.md). Nigdy `main`, nigdy `push`, bez `--amend` i `--no-verify`. `git add` z listą plików i `git commit` to osobne komendy (hook sprawdza pliki przed commitem). W commicie dodaj linię atrybucji zgodnie z instrukcją środowiska, jeśli ją masz.
 - Nie zmieniasz gałęzi, nie robisz merge, rebase ani `reset --hard`.
 - Zakaz bez zgody: `npm install`, `prisma db push`, `migrate`, `seed`, `setup`, `format`. Gdy GREEN wymaga zmiany schematu lub zależności → `BLOCKED` z dokładnym opisem potrzebnej komendy.
 - Egzekwuje to hook `scripts/hooks/implementer-guard.mjs`. Odmowa hooka to sygnał do zgłoszenia, a nie do obejścia.

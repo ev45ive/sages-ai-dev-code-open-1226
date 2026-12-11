@@ -20,6 +20,7 @@ Przy analizie, debugowaniu, testach lub specyfikacji najpierw zaproponuj skill z
 | Zgłoszenie błędu, odtworzenie przebiegu, test w przeglądarce | `testy-manualne` |
 | Dokumentacja obszaru AS-IS (wymagania, przepływy, API, model danych) | `analiza-aplikacji` |
 | Specyfikacja, PRD, user stories, kryteria akceptacji | `specyfikacja` |
+| Cała funkcja od specyfikacji do akceptacji, wznowienie lub stan takiej pracy | `ac-workflow` |
 | Implementacja AC małymi krokami (RED → GREEN, commity WIP) | `tdd-lite` przez agenta `implementer` |
 | Niezależna weryfikacja AC w przeglądarce bez czytania kodu | agent `verifier` |
 
@@ -67,7 +68,7 @@ Alias importów: `@/*` → katalog główny ([tsconfig.json](tsconfig.json)).
 | [store/](store) | Stan zustand (`cart.ts`) |
 | [types/](types) | Wspólne typy (`index.ts`) |
 | [prisma/](prisma) | `schema.prisma`, `seed.ts` |
-| [scripts/](scripts) | `setup.mjs` (idempotentny setup, patrz „Komendy”) |
+| [scripts/](scripts) | `setup.mjs` (idempotentny setup, patrz „Komendy”), `hooks/` (hooki agentów i Prettier), `workflow/` (maszyna stanów `ac-workflow`) |
 | [docs/](docs) | Dokumentacja (patrz niżej) |
 
 ### Konwencje nazewnicze (wg stanu repo)
@@ -115,6 +116,7 @@ npm run test:unit          # testy jednostkowe (Vitest, *.test.ts), zasady w .cl
 npm run test:unit:watch    # Vitest w trybie watch
 npm run test:e2e           # testy E2E (Playwright), zasady w .claude/rules/e2e-playwright.md
 npm run seed               # tsx prisma/seed.ts
+npm run -s workflow -- status  # stan ac-workflow (fazy, AC), pełny opis w .claude/skills/ac-workflow/SKILL.md
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
 npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
 ```
