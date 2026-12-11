@@ -234,7 +234,7 @@ _**Agent - sidechain (claude-sonnet-5-5 2026-12-10 11:21:40Z)**_
 
 <tool-use data-tool-type="search" data-tool-name="Grep"><details>
 <summary>Tool use: **Grep**</summary>
- path `./` pattern `ShopEasy`
+ path `c:\Projects\sages-ai-dev-code-open-1226` pattern `ShopEasy`
 
 ```text
 Found 16 files
@@ -789,7 +789,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 11:30:07Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./package.json`
+ `c:\Projects\sages-ai-dev-code-open-1226\package.json`
 
 ```text
 1	{
@@ -1772,7 +1772,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 13:08:54Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./README.md`
+ `c:\Projects\sages-ai-dev-code-open-1226\README.md`
 
 ```text
 1	# sages-ai-dev-code-open-1226

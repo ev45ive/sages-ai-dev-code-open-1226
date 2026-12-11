@@ -97,7 +97,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 09:24:40Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./notatki.md`
+ `c:/Projects/sages-ai-dev-code-open-1226/notatki.md`
 
 ```text
 1	# Instalacje

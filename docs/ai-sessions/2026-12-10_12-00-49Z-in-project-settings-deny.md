@@ -71,7 +71,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 12:00:51Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./.claude/settings.json`
+ `c:\Projects\sages-ai-dev-code-open-1226\.claude\settings.json`
 
 ```text
 1	{
@@ -91,7 +91,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 12:00:51Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./.mcp.json`
+ `c:\Projects\sages-ai-dev-code-open-1226\.mcp.json`
 
 ```text
 1	{
@@ -220,7 +220,7 @@ _**Agent (claude-haiku-5-5 2026-12-10 12:03:15Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./.claude/settings.json`
+ `c:\Projects\sages-ai-dev-code-open-1226\.claude\settings.json`
 
 ```text
 1	{

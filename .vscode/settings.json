@@ -40,5 +40,6 @@
       "rule": "*",
       "severity": "warn"
     }
-  ]
+  ],
+  "specstory.cloudSync.enabled": "always"
 }
