@@ -196,4 +196,26 @@ test.describe('lista ulubionych', () => {
       expect((await favoriteProductIds(testUser.id)).sort()).toEqual([CANDLE.id, TSHIRT.id].sort())
     })
   })
+
+  test('FR-10.AC-3: usunięcie ostatniego produktu od razu pokazuje pustą listę', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await addFavorites(testUser.id, [TSHIRT.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+    await expect(favoritesPage.cards()).toHaveCount(1)
+
+    await page.evaluate(() => {
+      ;(window as unknown as { __noReload: boolean }).__noReload = true
+    })
+    await favoritesPage.heart(TSHIRT.name).click()
+
+    await favoritesPage.expectEmpty()
+    expect(
+      await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)
+    ).toBe(true)
+  })
 })
