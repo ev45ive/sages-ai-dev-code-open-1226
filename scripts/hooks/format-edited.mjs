@@ -28,10 +28,10 @@
 // Empty stdin, or a payload without tool_input.file_path: nothing is formatted, no error.
 //
 // Exit codes and what the model sees:
-//   0  Used always. Claude Code applies JSON on stdout; this hook prints none.
-//      stderr on exit 0 is not sent to Claude. It appears only in the transcript
-//      (verbose mode). The model therefore gets only the normal tool result
-//      (e.g. "file created") and does not know the file was reformatted.
+//   0  Used always. When a file was reformatted, the hook prints JSON on stdout
+//      with hookSpecificOutput.additionalContext, which Claude Code adds to the
+//      model's context. Other outcomes print nothing to stdout.
+//      stderr on exit 0 is not sent to Claude; it appears only in the transcript.
 //   2  Not used. For PostToolUse it would show stderr to Claude, but the tool has
 //      already run, so it cannot be undone.
 //   other non-zero  Not used. The user sees a hook-failed notice. Documentation
@@ -43,10 +43,8 @@
 //   text fails, so Claude should Read the file again first. Edits to unrelated
 //   regions are not affected.
 //
-// Possible change (not implemented): on exit 0 print
-//   { "hookSpecificOutput": { "hookEventName": "PostToolUse",
-//     "additionalContext": "<file> was reformatted; Read it before editing." } }
-// so the model is told about the reformat.
+// On a reformat the model is told via additionalContext (see the exit 0 note above),
+// so it knows to Read the file before its next Edit.
 import { formatIfSafe } from './prettier-safe.mjs'
 
 let input = ''
@@ -60,6 +58,18 @@ try {
     const reason = result.reason ? ` (${result.reason})` : ''
     // Exit 0: this line is visible in the transcript only, not sent to Claude.
     console.error(`[prettier-hook] ${filePath}: ${result.status}${reason}`)
+
+    // Only a real reformat is reported to the model. Claude Code adds
+    // additionalContext to the model's context alongside the tool result.
+    if (result.status === 'formatted') {
+      const output = {
+        hookSpecificOutput: {
+          hookEventName: 'PostToolUse',
+          additionalContext: `${filePath} was reformatted by Prettier after your edit. Read it again before editing it.`,
+        },
+      }
+      console.log(JSON.stringify(output))
+    }
   }
 } catch (error) {
   console.error(`[prettier-hook] skipped: ${error.message}`)
