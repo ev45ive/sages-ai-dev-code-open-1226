@@ -107,7 +107,7 @@ npm run dev                # http://localhost:3000
 npm run build && npm run start
 npm run lint               # ESLint (next core-web-vitals + typescript)
 npm run typecheck          # tsc --noEmit
-npm run test:e2e           # Playwright Test, Chromium; startuje `npm run dev`, gdy port 3000 nie odpowiada; CZYŚCI koszyk konta testowego
+npm run test:e2e           # Playwright Test, Chromium; startuje `npm run dev`, gdy port 3000 nie odpowiada; tworzy i usuwa konta `e2e-*` w bazie (wymaga WORKSHOP_MODE=true)
 npm run seed               # tsx prisma/seed.ts
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
 npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
@@ -119,7 +119,7 @@ Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, po
 
 Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
 
-Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Konto testowe jest współdzielone, więc testy idą po kolei (`workers: 1`) i zmieniają jego koszyk. Testów integracyjnych (Vitest) nadal brak.
+Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Każdy test dostaje własnego użytkownika `e2e-*` z fixture [e2e/fixtures.ts](e2e/fixtures.ts) i usuwa go po sobie. Konto `test@shopeasy.pl` nie jest używane przez testy. Testy idą po kolei (`workers: 1`) ze względu na SQLite. Fixture odmawia działania, jeśli `WORKSHOP_MODE` nie jest `true`, i kasuje tylko konta z prefiksem `e2e-`. Testów integracyjnych (Vitest) nadal brak.
 
 ## Środowisko
 

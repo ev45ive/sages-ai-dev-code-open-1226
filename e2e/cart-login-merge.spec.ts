@@ -1,8 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-// Test account from the workshop seed (see CLAUDE.md). Override with env vars if the seed changes.
-const EMAIL = process.env.E2E_EMAIL ?? 'test@shopeasy.pl'
-const PASSWORD = process.env.E2E_PASSWORD ?? 'Test1234!'
+import type { Page } from '@playwright/test'
+import { expect, test, type TestUser } from './fixtures'
 
 // Guest cart storage key (store/cart.ts).
 const GUEST_CART_KEY = 'shopeasy-guest-cart'
@@ -12,10 +9,10 @@ const CANDLE = { slug: 'swieca-zenlight-lawendowa', id: 'product-swieca-zenlight
 
 type Product = typeof TSHIRT
 
-async function login(page: Page) {
+async function login(page: Page, user: TestUser) {
   await page.goto('/login')
-  await page.getByRole('textbox', { name: 'E-mail' }).fill(EMAIL)
-  await page.getByRole('textbox', { name: 'Hasło' }).fill(PASSWORD)
+  await page.getByRole('textbox', { name: 'E-mail' }).fill(user.email)
+  await page.getByRole('textbox', { name: 'Hasło' }).fill(user.password)
   await Promise.all([
     page.waitForResponse(
       (r) => r.url().endsWith('/api/auth/login') && r.request().method() === 'POST'
@@ -58,7 +55,7 @@ async function guestQuantity(page: Page, productId: string) {
   )
 }
 
-// Clicks "Dodaj do koszyka" on the product page `times` times and waits for each click to register.
+// Clicks "Dodaj do koszyka" on the product page `times` times, waiting for each click to register.
 async function addToCart(page: Page, product: Product, times: number, mode: 'guest' | 'account') {
   await page.goto(`/products/${product.slug}`)
   const button = page.getByRole('button', { name: 'Dodaj do koszyka' })
@@ -72,38 +69,20 @@ async function addToCart(page: Page, product: Product, times: number, mode: 'gue
   }
 }
 
-// Removes every item from the logged-in user's cart, so each test starts from an empty account cart.
-// The cart list loads asynchronously, so the remove buttons may appear late. The loop therefore
-// polls the server-side cart (the source of truth) and clicks "Usuń" while items remain.
-async function clearAccountCart(page: Page) {
-  await page.goto('/cart')
-  const remove = page.getByRole('button', { name: 'Usuń produkt' })
-  await expect
-    .poll(
-      async () => {
-        if ((await remove.count()) > 0) await remove.first().click()
-        return Object.keys(await accountCart(page)).length
-      },
-      { timeout: 20_000 }
-    )
-    .toBe(0)
-}
-
 test.describe('koszyk po zalogowaniu', () => {
   test('gość: po zalogowaniu ilości z koszyka gościa trafiają na konto bez zmian', async ({
     page,
+    testUser,
   }) => {
-    await login(page)
-    await clearAccountCart(page)
-    await logout(page)
-
+    // The user starts with an empty cart and the guest is not logged in.
     await addToCart(page, TSHIRT, 2, 'guest')
     await addToCart(page, CANDLE, 2, 'guest')
 
-    await login(page)
+    await login(page, testUser)
+    // The merge runs in useCart, which is mounted on the cart page, not after the redirect to "/".
+    await page.goto('/cart')
 
     await expect.poll(() => accountCart(page)).toEqual({ [TSHIRT.id]: 2, [CANDLE.id]: 2 })
-    await page.goto('/cart')
     await expect(page.getByRole('heading', { name: 'Koszyk (4 szt.)' })).toBeVisible()
     // The guest cart is cleared after a successful merge.
     expect(await guestQuantity(page, TSHIRT.id)).toBe(0)
@@ -114,15 +93,15 @@ test.describe('koszyk po zalogowaniu', () => {
   // this test is supposed to fail; see O-1 in docs/testy-manualne/2026-12-11-koszyk-po-zalogowaniu.md.
   test('konto ma już ten produkt: po scaleniu obowiązuje maksimum, nie suma (obecne zachowanie, O-1)', async ({
     page,
+    testUser,
   }) => {
-    await login(page)
-    await clearAccountCart(page)
+    await login(page, testUser)
     await addToCart(page, TSHIRT, 1, 'account')
     await logout(page)
 
     await addToCart(page, TSHIRT, 2, 'guest')
 
-    await login(page)
+    await login(page, testUser)
 
     await expect.poll(() => accountCart(page)).toEqual({ [TSHIRT.id]: 2 })
   })
