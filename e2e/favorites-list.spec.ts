@@ -90,4 +90,17 @@ test.describe('lista ulubionych', () => {
     await expect(card.getByText('Niedostępny')).toBeVisible()
     await expect(favoritesPage.addToCartButton(SNEAKERS.name)).toHaveCount(0)
   })
+
+  test('FR-08.AC-4: produkt dodany do ulubionych jako ostatni jest na liście pierwszy', async ({
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    // Added in this order: T-shirt, candle, powerbank (the newest).
+    await addFavorites(testUser.id, [TSHIRT.id, CANDLE.id, POWERBANK.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+
+    await favoritesPage.expectProductNames([POWERBANK.name, CANDLE.name, TSHIRT.name])
+  })
 })
