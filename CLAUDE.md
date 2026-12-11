@@ -45,7 +45,7 @@ Przy analizie, debugowaniu, testach lub specyfikacji najpierw zaproponuj skill z
 | Stan klienta | zustand | 5 |
 | ORM / baza | Prisma + SQLite (adapter `better-sqlite3`) | 7 |
 | Testy integracyjne | Vitest — **planowane, brak w repo** | 4 |
-| E2E | Playwright — **planowane, brak w repo** | 1 |
+| E2E | Playwright Test (`@playwright/test`), katalog `e2e/`, tylko Chromium | 1 |
 | Lint | ESLint (`eslint-config-next`) | 9 / 16 |
 
 Alias importów: `@/*` → katalog główny ([tsconfig.json](tsconfig.json)).
@@ -107,6 +107,7 @@ npm run dev                # http://localhost:3000
 npm run build && npm run start
 npm run lint               # ESLint (next core-web-vitals + typescript)
 npm run typecheck          # tsc --noEmit
+npm run test:e2e           # Playwright Test, Chromium; startuje `npm run dev`, gdy port 3000 nie odpowiada; CZYŚCI koszyk konta testowego
 npm run seed               # tsx prisma/seed.ts
 npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
 npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
@@ -118,7 +119,7 @@ Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, po
 
 Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
 
-W repozytorium nie ma testów (patrz „Stack technologiczny”).
+Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Konto testowe jest współdzielone, więc testy idą po kolei (`workers: 1`) i zmieniają jego koszyk. Testów integracyjnych (Vitest) nadal brak.
 
 ## Środowisko
 
@@ -163,6 +164,6 @@ Seed odmawia uruchomienia, jeśli `WORKSHOP_MODE` ≠ `true` lub ścieżka bazy 
 
 ## Narzędzia
 
-- **Testy w przeglądarce zawsze przez serwer Playwright MCP** (`mcp__playwright__*`, skonfigurowany w `.mcp.json`). Nie używaj Claude in Chrome (zablokowany w ustawieniach projektu), wbudowanej przeglądarki ani doraźnych skryptów Playwright. Jeśli narzędzia Playwright MCP są niedostępne lub zawodzą — zatrzymaj się i zapytaj użytkownika. Nie przechodź na inne narzędzie i nie pomijaj sprawdzenia.
+- **Testy eksploracyjne i odtwarzanie błędów w przeglądarce zawsze przez serwer Playwright MCP** (`mcp__playwright__*`, skonfigurowany w `.mcp.json`). Nie używaj Claude in Chrome (zablokowany w ustawieniach projektu), wbudowanej przeglądarki ani doraźnych skryptów Playwright. Stały zestaw testów w `e2e/`, uruchamiany przez `npm run test:e2e`, jest dozwolony. Nowe pliki testowe dodawaj do `e2e/`, nie w innych miejscach. Jeśli narzędzia Playwright MCP są niedostępne lub zawodzą — zatrzymaj się i zapytaj użytkownika. Nie przechodź na inne narzędzie i nie pomijaj sprawdzenia.
 - **TWARDA REGUŁA: nigdy nie czytaj, nie otwieraj, nie przeszukuj, nie listuj i nie ładuj niczego z `docs/ai-sessions/`.** Są tam wyeksportowane transkrypcje sesji AI (SpecStory) z danymi wrażliwymi. Dotyczy to każdego narzędzia (Read, Grep, Glob, Bash, PowerShell, subagenci) i dostępu pośredniego, np. `git diff`, `git show`, `cat` na tych plikach. Wyłączaj katalog z przeszukiwania całego repo. Jeśli zadanie wydaje się wymagać jego zawartości — zatrzymaj się i zapytaj użytkownika.
 - `notatki.md` zawiera prywatne notatki z warsztatu.
