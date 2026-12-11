@@ -10,8 +10,8 @@
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"**/*.{ts,tsx,mjs}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,mjs}\""
+    "format": "prettier --write \"**/*.{ts,tsx,html,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,html,css}\""
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

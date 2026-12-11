@@ -96,8 +96,8 @@ npm run build && npm run start
 npm run lint               # ESLint (next core-web-vitals + typescript)
 npm run typecheck          # tsc --noEmit
 npm run seed               # tsx prisma/seed.ts
-npm run format             # Prettier --write dla *.ts, *.tsx, *.mjs (ZMIENIA pliki: tylko za zgodą użytkownika)
-npm run format:check       # Prettier --check (tylko odczyt, bezpieczne)
+npm run format             # Prettier --write dla *.ts, *.tsx, *.html, *.css (ZMIENIA pliki: tylko za zgodą użytkownika)
+npm run format:check       # Prettier --check dla tych samych plików (tylko odczyt, bezpieczne)
 ```
 
 Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, pojedyncze cudzysłowy w JS, `printWidth` 100), ignorowane ścieżki: [.prettierignore](.prettierignore). Obecny kod nie jest jeszcze w pełni zgodny z Prettier (`format:check` zgłasza pliki), więc nie formatuj całości bez zgody. Nowy kod pisz zgodnie z konfiguracją.
