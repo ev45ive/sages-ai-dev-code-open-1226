@@ -3216,3 +3216,67 @@ Ulubiony T-shirt BasicTee został w bazie na koncie `test@shopeasy.pl`. Zostawi�
 Do sprzątania zostają pliki Playwright w `.playwright-mcp\` w katalogu projektu (snapshoty i logi konsoli). Mogę je usunąć.
 
 Sekcja 02 nie została jeszcze wprowadzona w pełni: ten test nie obejmuje przypadku z produktem o stanie 0 (FR-07). Mogę to sprawdzić, jeśli chcesz.
+
+---
+
+_**User (2026-12-11 14:22:08Z)**_
+
+<task-notification>
+<task-id>b64pezeuf</task-id>
+<tool-use-id>toolu_01SufMsNzQUwqh6REe9jytTP</tool-use-id>
+<output-file>C:\Users\ev45i\AppData\Local\Temp\claude\553aff4e11bbdef2\fce49126-cb9b-41a5-8ab2-4d3298998c44\tasks\b64pezeuf.output</output-file>
+<status>failed</status>
+<summary>Background command "Start fresh Next.js dev server in background" failed with exit code 127</summary>
+</task-notification>
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 14:22:09Z)**_
+
+Serwer w tle zakończył się kodem 127. Sprawdzam, czy coś nadal działa na porcie 3000, bo testy przeszły przed tym zdarzeniem.
+
+_**Agent (claude-haiku-5-5 2026-12-11 14:22:10Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="Bash"><details>
+<summary>Tool use: **Bash**</summary>
+Read failed dev server output and check listening ports
+
+`tail -c 1500 "C:\Users\ev45i\AppData\Local\Temp\claude\553aff4e11bbdef2\fce49126-cb9b-41a5-8ab2-4d3298998c44\tasks\b64pezeuf.output"; echo; echo ---; netstat -ano | grep LISTENING | grep -E ":300[0-9] " | head`
+
+```text
+.js: 8ms, application-code: 10ms)
+ POST /products 200 in 34ms (next.js: 5ms, application-code: 29ms)
+  └─ ƒ getDbFavoriteIds() in 3ms lib/actions/favorites.ts
+ GET /api/cart 200 in 21ms (next.js: 4ms, application-code: 17ms)
+ POST /products 200 in 27ms (next.js: 11ms, application-code: 16ms)
+  └─ ƒ getDbFavoriteIds() in 6ms lib/actions/favorites.ts
+ GET /api/cart 200 in 15ms (next.js: 3ms, application-code: 11ms)
+ GET /api/cart 200 in 10ms (next.js: 2ms, application-code: 8ms)
+ POST /products 200 in 24ms (next.js: 3ms, application-code: 21ms)
+  └─ ƒ getDbFavoriteIds() in 2ms lib/actions/favorites.ts
+ POST /products 200 in 28ms (next.js: 4ms, application-code: 24ms)
+  └─ ƒ getDbFavoriteIds() in 15ms lib/actions/favorites.ts
+ POST /products 200 in 22ms (next.js: 3ms, application-code: 18ms)
+  └─ ƒ getDbFavoriteIds() in 10ms lib/actions/favorites.ts
+ POST /products 200 in 14ms (next.js: 4ms, application-code: 11ms)
+  └─ ƒ getDbFavoriteIds() in 2ms lib/actions/favorites.ts
+ POST /products 200 in 14ms (next.js: 3ms, application-code: 11ms)
+  └─ ƒ getDbFavoriteIds() in 3ms lib/actions/favorites.ts
+ POST /products 200 in 20ms (next.js: 4ms, application-code: 16ms)
+  └─ ƒ getDbFavoriteIds() in 9ms lib/actions/favorites.ts
+ POST /products 200 in 24ms (next.js: 5ms, application-code: 18ms)
+  └─ ƒ getDbFavoriteIds() in 10ms lib/actions/favorites.ts
+ GET /products 200 in 9ms (next.js: 3ms, application-code: 5ms)
+[?25h
+
+[exited with code 127]
+
+---
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 14:22:13Z)**_
+
+Serwer w tle przestał działać po zakończeniu testów. Zakończył się z kodem 127 i nie nasłuchuje już na żadnym porcie (3000 ani 3001). Przyczyny nie ustaliłem, ale z logu widać, że przed zakończeniem obsłużył wszystkie testy bez błędów, w tym `getDbFavoriteIds` i `POST /products`.
+
+Nie uruchomiłem go ponownie, bo testy są zakończone. Jeśli chcesz dalej sprawdzać, np. produkt ze stanem 0 (FR-07), uruchomię serwer ponownie.

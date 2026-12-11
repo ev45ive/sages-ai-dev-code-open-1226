@@ -1,5 +1,5 @@
 {
-  "mcpServers": { 
+  "mcpServers": {
     "playwright": {
       "type": "stdio",
       "command": "npx",
@@ -8,6 +8,18 @@
         "@playwright/mcp@latest"
       ],
       "env": {}
+    },
+    "dbhub": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "dbhub",
+        "--transport",
+        "stdio",
+        "--config",
+        "./dbhub.toml"
+      ]
     }
   }
 }
