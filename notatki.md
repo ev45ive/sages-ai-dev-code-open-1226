@@ -20,3 +20,7 @@ https://github.com/cursor/plugins/tree/main/pstack/skills
 
 # Jak działa AI? Playlista YT
 https://youtube.com/playlist?list=PLsrWLF95_TpcRzOjrRSX1-T2f6se2MFb4&si=fprSEcGuwWmgbPMJ
+
+
+# Build your own Mini GPT
+https://github.com/karpathy/mingpt
