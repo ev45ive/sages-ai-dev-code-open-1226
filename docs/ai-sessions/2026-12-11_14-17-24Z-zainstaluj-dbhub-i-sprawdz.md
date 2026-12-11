@@ -71,7 +71,7 @@ _**Agent (claude-haiku-5-5 2026-12-11 14:17:26Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./.mcp.json`
+ `c:\Projects\sages-ai-dev-code-open-1226\.mcp.json`
 
 ```text
 1	{
@@ -357,7 +357,7 @@ _**Agent (claude-haiku-5-5 2026-12-11 14:19:14Z)**_
 
 <tool-use data-tool-type="read" data-tool-name="Read"><details>
 <summary>Tool use: **Read**</summary>
- `./dbhub.toml`
+ `c:\Projects\sages-ai-dev-code-open-1226\dbhub.toml`
 
 ```text
 1	# DBHub MCP server config — https://dbhub.ai/config/toml
