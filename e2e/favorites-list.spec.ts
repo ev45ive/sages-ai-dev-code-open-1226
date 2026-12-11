@@ -159,4 +159,41 @@ test.describe('lista ulubionych', () => {
       await expect(catalogPage.heart(CANDLE.name)).toHaveAttribute('aria-pressed', 'true')
     })
   })
+
+  test('FR-10.AC-2: nieudane usunięcie przywraca produkt na liście z wypełnionym sercem', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await addFavorites(testUser.id, [TSHIRT.id, CANDLE.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+    await favoritesPage.expectProductNames([CANDLE.name, TSHIRT.name])
+
+    await test.step('zapis usunięcia kończy się błędem sieci', async () => {
+      // The removal is a server action: a POST to the page URL with the Next-Action header.
+      await page.route('**/account/favorites', (route) => {
+        const request = route.request()
+        return request.method() === 'POST' && request.headers()['next-action']
+          ? route.abort('failed')
+          : route.continue()
+      })
+      const failedRequest = page.waitForEvent('requestfailed')
+      await favoritesPage.heart(TSHIRT.name).click()
+      await failedRequest
+    })
+
+    await test.step('produkt jest znów na liście, na swoim miejscu, z wypełnionym sercem', async () => {
+      await favoritesPage.expectProductNames([CANDLE.name, TSHIRT.name])
+      await expect(favoritesPage.heart(TSHIRT.name)).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    await test.step('po przeładowaniu produkt dalej jest na liście', async () => {
+      await page.unroute('**/account/favorites')
+      await page.reload()
+      await favoritesPage.expectProductNames([CANDLE.name, TSHIRT.name])
+      expect((await favoriteProductIds(testUser.id)).sort()).toEqual([CANDLE.id, TSHIRT.id].sort())
+    })
+  })
 })
