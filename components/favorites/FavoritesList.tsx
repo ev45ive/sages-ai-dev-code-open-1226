@@ -25,10 +25,30 @@ interface FavoritesListProps {
 export function FavoritesList({ initialProducts }: FavoritesListProps) {
   const [products, setProducts] = useState(initialProducts)
 
-  // FR-10: the product disappears at once, the save runs in the background
+  // FR-10: the product disappears at once, the save runs in the background.
+  // When the save fails (error result or network error) the product returns to its place.
   async function removeFavorite(productId: string) {
+    const index = products.findIndex((p) => p.id === productId)
+    if (index === -1) return
+    const removed = products[index]
     setProducts((list) => list.filter((p) => p.id !== productId))
-    await setDbFavorite(productId, false)
+
+    let saved = false
+    try {
+      const result = await setDbFavorite(productId, false)
+      saved = !('error' in result)
+    } catch {
+      saved = false
+    }
+
+    if (!saved) {
+      // The error message text is out of scope (P6)
+      setProducts((list) =>
+        list.some((p) => p.id === productId)
+          ? list
+          : [...list.slice(0, index), removed, ...list.slice(index)]
+      )
+    }
   }
 
   return (
