@@ -218,4 +218,15 @@ test.describe('lista ulubionych', () => {
       await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)
     ).toBe(true)
   })
+
+  test('FR-11.AC-1: zalogowany bez ulubionych widzi komunikat i link do sklepu, bez kart produktów', async ({
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+
+    await favoritesPage.expectEmpty()
+  })
 })
