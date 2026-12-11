@@ -8,6 +8,7 @@ Status: `ready` = procedura gotowa, `todo` = wymaga utworzenia procedury ze szki
 | `prd-mvp` | PRD MVP | ready | Najmniejszy produkt do użycia przez realnych użytkowników | jak PoC + metryki, NFR, reguły biznesowe, dane, integracje, fazy dostawy, ryzyka | jw. |
 | `feature-spec` | Specyfikacja funkcji | ready | Jedna funkcja w istniejącym obszarze (np. koszyk, checkout) | kontekst, stan obecny (ze źródłem), zachowanie, przepływy, reguły, AC, wyjątki, zależności | jw. |
 | `user-stories-ac` | Historyjki + kryteria akceptacji | ready | Lista historyjek dla wybranego obszaru, gotowa do backlogu | obszar, historyjki (US-ID), AC per historyjka (poprawny/błędny/brzegowy), priorytety MoSCoW | jw. |
+| `acceptance-criteria` | Kryteria akceptacji dla istniejących FR/BR | ready | Zamiana zatwierdzonych wymagań z innej specyfikacji na sprawdzalne AC z metodą weryfikacji | wejście (źródło), AC `FR-xx.AC-n` (poprawny/błędny/brzegowy), metody weryfikacji, pokrycie | jw. |
 
 ## Konwencje identyfikatorów
 
