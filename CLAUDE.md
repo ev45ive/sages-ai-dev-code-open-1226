@@ -119,7 +119,7 @@ Konfiguracja Prettier: [.prettierrc.json](.prettierrc.json) (bez średników, po
 
 Konto testowe z seeda: `test@shopeasy.pl` / `Test1234!`. Smoke check: `/products` pokazuje 12 produktów, „Sneakersy UrbanRun Pro” jest niedostępny.
 
-Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Każdy test dostaje własnego użytkownika `e2e-*` z fixture [e2e/fixtures.ts](e2e/fixtures.ts) i usuwa go po sobie. Konto `test@shopeasy.pl` nie jest używane przez testy. Testy idą po kolei (`workers: 1`) ze względu na SQLite. Fixture odmawia działania, jeśli `WORKSHOP_MODE` nie jest `true`, i kasuje tylko konta z prefiksem `e2e-`. Testów integracyjnych (Vitest) nadal brak.
+Testy E2E: [e2e/](e2e) (`npm run test:e2e`), konfiguracja [playwright.config.ts](playwright.config.ts). Każdy test dostaje własnego użytkownika `e2e-*` z fixture [e2e/fixtures.ts](e2e/fixtures.ts) i usuwa go po sobie. Strony opisują page objecty w [e2e/pages/](e2e/pages), podawane testom jako fixture. Konto `test@shopeasy.pl` nie jest używane przez testy. Testy idą po kolei (`workers: 1`) ze względu na SQLite. Fixture odmawia działania, jeśli `WORKSHOP_MODE` nie jest `true`, i kasuje tylko konta z prefiksem `e2e-`. Testów integracyjnych (Vitest) nadal brak.
 
 ## Środowisko
 

@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { test as base } from '@playwright/test'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
+import { CartPage } from './pages/cart-page'
+import { LoginPage } from './pages/login-page'
+import { ProductPage } from './pages/product-page'
+import { ShopHeader } from './pages/shop-header'
 
 // Prefix of every e2e user. Cleanup only touches accounts with this prefix.
 const EMAIL_PREFIX = 'e2e-'
@@ -47,7 +51,15 @@ async function deleteUser(userId: string) {
   await db.user.delete({ where: { id: userId } })
 }
 
-export const test = base.extend<{ testUser: TestUser }>({
+type Fixtures = {
+  testUser: TestUser
+  loginPage: LoginPage
+  productPage: ProductPage
+  cartPage: CartPage
+  shopHeader: ShopHeader
+}
+
+export const test = base.extend<Fixtures>({
   // A fresh user with an empty cart for every test. Removed after the test, even when it fails.
   // The parameter is named `provide` (not `use`) so the React hooks lint rule ignores it.
   testUser: async ({}, provide) => {
@@ -59,6 +71,12 @@ export const test = base.extend<{ testUser: TestUser }>({
       await deleteUser(user.id)
     }
   },
+
+  // Page objects, one per page. Tests take them as fixtures instead of building them.
+  loginPage: async ({ page }, provide) => provide(new LoginPage(page)),
+  productPage: async ({ page }, provide) => provide(new ProductPage(page)),
+  cartPage: async ({ page }, provide) => provide(new CartPage(page)),
+  shopHeader: async ({ page }, provide) => provide(new ShopHeader(page)),
 })
 
 export { expect } from '@playwright/test'
