@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { addFavorites } from './favorites-data'
+import { addFavorites, favoriteProductIds } from './favorites-data'
 
 const TSHIRT = {
   slug: 'tshirt-basictee',
@@ -120,5 +120,43 @@ test.describe('lista ulubionych', () => {
         await expect(page.getByRole('heading', { name: 'Ulubione', level: 1 })).toBeVisible()
       })
     }
+  })
+
+  test('FR-10.AC-1: serce na liście usuwa produkt od razu, bez przeładowania, także po odświeżeniu i w katalogu', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+    catalogPage,
+  }) => {
+    await addFavorites(testUser.id, [TSHIRT.id, CANDLE.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+    await expect(favoritesPage.cards()).toHaveCount(2)
+
+    await test.step('kliknięcie serca usuwa produkt bez przeładowania strony', async () => {
+      // A marker on window disappears when the page is reloaded.
+      await page.evaluate(() => {
+        ;(window as unknown as { __noReload: boolean }).__noReload = true
+      })
+      await favoritesPage.heart(TSHIRT.name).click()
+      await expect(favoritesPage.card(TSHIRT.name)).toHaveCount(0)
+      await favoritesPage.expectProductNames([CANDLE.name])
+      expect(
+        await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)
+      ).toBe(true)
+    })
+
+    await test.step('po przeładowaniu produktu nadal nie ma na liście', async () => {
+      await page.reload()
+      await favoritesPage.expectProductNames([CANDLE.name])
+      expect(await favoriteProductIds(testUser.id)).toEqual([CANDLE.id])
+    })
+
+    await test.step('w katalogu serce usuniętego produktu jest puste', async () => {
+      await catalogPage.open()
+      await expect(catalogPage.heart(TSHIRT.name)).toHaveAttribute('aria-pressed', 'false')
+      await expect(catalogPage.heart(CANDLE.name)).toHaveAttribute('aria-pressed', 'true')
+    })
   })
 })
