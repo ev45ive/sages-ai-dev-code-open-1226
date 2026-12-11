@@ -229,4 +229,24 @@ test.describe('lista ulubionych', () => {
 
     await favoritesPage.expectEmpty()
   })
+
+  test('FR-12.AC-1: gość otwiera adres listy, loguje się i trafia na listę', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await addFavorites(testUser.id, [TSHIRT.id])
+
+    await test.step('gość trafia na stronę logowania', async () => {
+      await favoritesPage.open()
+      await expect(page).toHaveURL(/\/login\?next=%2Faccount%2Ffavorites/)
+    })
+
+    await test.step('po zalogowaniu widzi listę', async () => {
+      await loginPage.submit(testUser.email, testUser.password)
+      await expect(page).toHaveURL(/\/account\/favorites$/)
+      await favoritesPage.expectProductNames([TSHIRT.name])
+    })
+  })
 })

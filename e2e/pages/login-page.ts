@@ -14,6 +14,12 @@ export class LoginPage {
 
   async login(email: string, password: string) {
     await this.page.goto('/login')
+    await this.submit(email, password)
+  }
+
+  // Fills in and sends the form on the page that is open now. Keeps the `next` parameter of the
+  // current URL, so it is the way to log in after a redirect from a protected page.
+  async submit(email: string, password: string) {
     await this.emailInput.fill(email)
     await this.passwordInput.fill(password)
     // Wait for the API answer, not for a URL change: the redirect target depends on the page.
