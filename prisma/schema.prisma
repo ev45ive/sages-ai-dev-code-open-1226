@@ -45,6 +45,7 @@ model User {
   orders              Order[]
   addresses           Address[]
   cartItems           CartItem[]
+  favorites           FavoriteProduct[]
   loyaltyAccount      LoyaltyAccount?
   resetTokens         PasswordResetToken[]
 }
@@ -78,6 +79,19 @@ model Product {
   variants    ProductVariant[]
   orderItems  OrderItem[]
   cartItems   CartItem[]
+  favorites   FavoriteProduct[]
+}
+
+// Ulubione zalogowanego użytkownika (FR-01, FR-04). Gość trzyma je lokalnie.
+model FavoriteProduct {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
 }
 
 model ProductVariant {

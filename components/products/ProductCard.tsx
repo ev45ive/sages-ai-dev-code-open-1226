@@ -5,7 +5,9 @@ import Image from 'next/image'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Heart } from 'lucide-react'
 import { useCart } from '@/hooks/useCart'
+import { useFavorites } from '@/hooks/useFavorites'
 import { formatPrice } from '@/lib/format'
 
 interface Product {
@@ -24,6 +26,8 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem, loading, error, clearError } = useCart()
+  const favorites = useFavorites()
+  const favorited = favorites.isFavorite(product.id)
 
   useEffect(() => {
     if (error) {
@@ -46,7 +50,19 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <div className="group rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+    <div className="group relative rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+      {/* FR-01…FR-04, FR-07: serce działa także przy stanie 0 */}
+      <button
+        type="button"
+        aria-pressed={favorited}
+        aria-label={favorited ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}
+        onClick={() => favorites.toggleFavorite(product.id)}
+        className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-1.5 shadow hover:bg-white"
+      >
+        <Heart
+          className={favorited ? 'size-5 fill-red-500 text-red-500' : 'size-5 text-gray-500'}
+        />
+      </button>
       <Link href={`/products/${product.slug}`} className="block">
         <div className="aspect-square overflow-hidden bg-gray-100">
           <Image
