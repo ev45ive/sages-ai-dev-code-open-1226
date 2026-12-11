@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050810" />
+    <title>Prompt Crawler v7 — Stable Crawl / Three.js</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050810;
+        --muted: #8293a8;
+        --line: rgba(141, 167, 190, 0.16);
+        --cyan: #4ae5dd;
+        --pink: #ff4f97;
+        --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        margin: 0;
+        background: var(--bg);
+        color: #dbe8f4;
+        font-family: var(--mono);
+      }
+      #stage {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        outline: none;
+      }
+      body:after {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        content: '';
+        background:
+          radial-gradient(circle at 45% 50%, transparent 25%, rgba(0, 0, 0, 0.38) 100%),
+          linear-gradient(
+            to bottom,
+            rgba(2, 5, 11, 0.38),
+            transparent 24%,
+            transparent 65%,
+            rgba(2, 5, 11, 0.8)
+          );
+      }
+      .hud {
+        pointer-events: none;
+        z-index: 4;
+        position: fixed;
+        inset: 0;
+      }
+      .hud button,
+      .hud input,
+      .hud select,
+      .hud label {
+        pointer-events: auto;
+      }
+      .top {
+        position: absolute;
+        left: 23px;
+        right: 23px;
+        top: 17px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .tiny {
+        font-size: 10px;
+        line-height: 1.5;
+        letter-spacing: 0.13em;
+        color: #7b899d;
+      }
+      .brand {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #e8f2ff;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .spark {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--pink);
+        box-shadow: 0 0 12px var(--pink);
+        transform: rotate(45deg);
+      }
+      .top-sub {
+        margin-top: 7px;
+        max-width: 420px;
+      }
+      .top-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 50%;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 1px solid rgba(129, 162, 189, 0.28);
+        background: rgba(13, 21, 34, 0.76);
+        border-radius: 3px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 10px;
+        letter-spacing: 0.065em;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+      }
+      button:hover {
+        border-color: rgba(100, 231, 233, 0.7);
+        background: rgba(29, 49, 64, 0.83);
+      }
+      button:focus-visible {
+        outline: 1px solid var(--cyan);
+        outline-offset: 3px;
+      }
+      button.primary {
+        border-color: rgba(58, 209, 203, 0.56);
+        color: #b1f6f1;
+      }
+      #pill {
+        display: inline-block;
+        padding: 3px 5px;
+        font-size: 9px;
+        color: #65dbc9;
+        border: 1px solid rgba(61, 206, 185, 0.32);
+        margin-left: 3px;
+        vertical-align: 1px;
+      }
+      .side {
+        position: absolute;
+        left: 23px;
+        top: 104px;
+        max-width: 260px;
+      }
+      #sector {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: #64d8e6;
+        text-shadow: 0 0 28px rgba(43, 189, 214, 0.3);
+        margin: 7px 0 5px;
+      }
+      #target {
+        color: #eafaff;
+        font-size: 12px;
+        min-height: 16px;
+      }
+      #event-detail {
+        font-size: 10px;
+        line-height: 1.65;
+        color: #93a6b9;
+        margin-top: 8px;
+        max-width: 210px;
+        min-height: 33px;
+      }
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 11px 0;
+      }
+      .state {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 7px;
+        color: #becddc;
+        font-size: 10px;
+      }
+      .state i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--pink);
+        box-shadow: 0 0 8px var(--pink);
+      }
+      .right {
+        position: absolute;
+        right: 22px;
+        top: 105px;
+        text-align: right;
+        max-width: 230px;
+      }
+      .legend {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        margin-top: 15px;
+      }
+      .legend > div {
+        font-size: 10px;
+        color: #bdcddc;
+      }
+      .swatch {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        margin-right: 9px;
+        box-shadow: 0 0 9px currentColor;
+      }
+      .helper {
+        position: absolute;
+        right: 22px;
+        bottom: 184px;
+        text-align: right;
+        color: #73849c;
+        font-size: 10px;
+        line-height: 1.7;
+      }
+      .bottom {
+        position: absolute;
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        display: grid;
+        grid-template-columns: minmax(190px, 1.3fr) repeat(3, minmax(110px, 0.7fr)) minmax(
+            195px,
+            1.3fr
+          );
+        gap: 7px;
+        align-items: stretch;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: rgba(6, 11, 20, 0.81);
+        min-height: 118px;
+        padding: 10px 12px;
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+      }
+      .panel-head {
+        font-size: 9px;
+        color: #8da3ba;
+        letter-spacing: 0.12em;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid rgba(130, 150, 175, 0.11);
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .panel-head b {
+        color: #7ee4de;
+        font-weight: 500;
+      }
+      .big {
+        font-weight: 650;
+        color: #e0f5ff;
+        font-size: 25px;
+        letter-spacing: -0.07em;
+        margin: 8px 0 3px;
+      }
+      .small {
+        font-size: 10px;
+        color: #8297ab;
+      }
+      #log {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 10px;
+        line-height: 1.4;
+      }
+      .log-item {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #b8ccdc;
+      }
+      .log-item span {
+        color: #657b93;
+        margin-right: 6px;
+      }
+      .sections {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .section-line {
+        display: grid;
+        grid-template-columns: 65px 1fr 38px;
+        gap: 7px;
+        align-items: center;
+        color: #9fb4c6;
+        font-size: 9px;
+      }
+      .bar {
+        height: 3px;
+        background: #1b2a37;
+        position: relative;
+        overflow: hidden;
+      }
+      .bar b {
+        display: block;
+        height: 100%;
+        transition: width 0.45s ease;
+      }
+      .heat {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3px;
+        margin-top: 11px;
+      }
+      .heat div {
+        height: 7px;
+        background: #243645;
+      }
+      .heat div.active {
+        background: #ff5197;
+        box-shadow: 0 0 6px rgba(255, 75, 142, 0.48);
+      }
+      .progress-wrap {
+        height: 3px;
+        background: rgba(109, 150, 182, 0.2);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 8;
+      }
+      #progress {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #319eb8, #f85d9d);
+        box-shadow: 0 0 12px #3fcfd6;
+        transition: width 0.35s ease;
+      }
+      #fatal {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: #060b11;
+        padding: 30px;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        gap: 14px;
+        font-size: 13px;
+      }
+      #fatal strong {
+        color: #ff76ab;
+        font-size: 18px;
+      }
+      #fatal code {
+        color: #b9ecf3;
+      }
+      @media (max-width: 900px) {
+        .right {
+          display: none;
+        }
+        .bottom {
+          grid-template-columns: 1.2fr 1fr 1fr;
+        }
+        .bottom .panel:nth-child(4),
+        .bottom .panel:nth-child(5) {
+          display: none;
+        }
+        .helper {
+          bottom: 161px;
+        }
+      }
+      @media (max-width: 600px) {
+        .top {
+          left: 13px;
+          right: 13px;
+          top: 12px;
+          gap: 8px;
+        }
+        .brand {
+          font-size: 10px;
+          letter-spacing: 0.045em;
+        }
+        .top-sub {
+          font-size: 8px;
+          line-height: 1.4;
+          max-width: 235px;
+        }
+        .top-actions {
+          max-width: 52%;
+          gap: 4px;
+        }
+        button {
+          padding: 7px 7px;
+          font-size: 9px;
+        }
+        .side {
+          left: 13px;
+          top: 96px;
+          max-width: 190px;
+        }
+        #sector {
+          font-size: 16px;
+        }
+        #target {
+          font-size: 10px;
+        }
+        #event-detail {
+          font-size: 9px;
+          max-width: 150px;
+        }
+        .helper {
+          right: 13px;
+          bottom: 146px;
+          font-size: 8px;
+        }
+        .bottom {
+          left: 7px;
+          right: 7px;
+          bottom: 8px;
+          gap: 4px;
+          grid-template-columns: 1.3fr 1fr 1fr;
+        }
+        .panel {
+          min-height: 105px;
+          padding: 8px 7px;
+        }
+        .panel-head {
+          font-size: 8px;
+          margin-bottom: 8px;
+        }
+        .big {
+          font-size: 20px;
+        }
+        .small {
+          font-size: 8px;
+        }
+        #log {
+          font-size: 9px;
+          gap: 4px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.178.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.178.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas
+      id="stage"
+      aria-label="Interactive 3D semantic point clouds and spider crawler"
+    ></canvas>
+    <div class="hud">
+      <div class="top">
+        <div>
+          <div class="brand">
+            <span class="spark"></span> PROMPT CRAWLER / 3D EXPERIMENT <span id="pill">FAKE</span>
+          </div>
+          <div class="tiny top-sub">SEEDED SEMANTIC CLOUDS · FAKE EVENT STREAM · THREE.JS</div>
+        </div>
+        <div class="top-actions">
+          <button
+            class="primary"
+            id="playback"
+            aria-label="Crawler speed: 1×. Tap to change speed"
+            title="Cycle: 1× → 2× → 4× → Paused → 1×"
+          >
+            ▶ 1×
+          </button>
+          <button
+            id="event-count"
+            aria-label="120 events. Tap to change event count and restart"
+            title="Cycle: 120 → 240 → 60 → 120; restarts crawl"
+          >
+            120 EVENTS
+          </button>
+          <button id="step">STEP →</button>
+          <button id="reset">RESET VIEW</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="tiny" id="step-count">SECTION 01 / 05</div>
+        <div id="sector">ROLE</div>
+        <div id="target">persona</div>
+        <div id="event-detail">Inspecting the prompt actor and its responsibilities.</div>
+        <div class="divider"></div>
+        <div class="state"><i></i><span id="event-state">CRAWLING • VISITING NODE</span></div>
+      </div>
+      <div class="right">
+        <div class="tiny">SEMANTIC REGIONS</div>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div class="helper">DRAG / TOUCH TO ORBIT<br />PINCH / SCROLL TO ZOOM</div>
+      <div class="bottom">
+        <div class="panel">
+          <div class="panel-head"><span>CRAWL LOG</span><b>LIVE / SIMULATED</b></div>
+          <div id="log"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>COVERAGE</span><b id="done-ratio">00 / 00</b></div>
+          <div class="big" id="covered">0%</div>
+          <div class="small">selected events traversed</div>
+          <div class="heat" id="heat"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>RESOLUTION</span><b>EVENTS</b></div>
+          <div class="big" id="resolved">00</div>
+          <div class="small">
+            <span id="flagged">0</span> flagged · <span id="linked">0</span> linked
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>SECTIONS</span><b>5 ACTIVE</b></div>
+          <div id="sections" class="sections"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>STREAM SOURCE</span><b>FAKE / SEEDED</b></div>
+          <div class="tiny" style="letter-spacing: 0; line-height: 1.9">
+            seed: <span style="color: #cce7ef">71</span><br />generator: mulberry32<br />nodes:
+            <span id="node-count">0</span><br />events: <span id="event-total">0</span><br />AI
+            calls: <span style="color: #ed87a9">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div id="progress"></div></div>
+    </div>
+    <div id="fatal">
+      <strong>3D renderer could not start</strong>
+      <div>
+        This demo loads Three.js from a CDN. Open it with an internet connection in a modern
+        browser.
+      </div>
+      <code id="fatal-reason"></code>
+    </div>
+    <script type="module">
+      const $ = (id) => document.getElementById(id)
+      let THREE, OrbitControls
+      try {
+        THREE = await import('three')
+        ;({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'))
+        start()
+      } catch (error) {
+        $('fatal').style.display = 'flex'
+        $('fatal-reason').textContent = String(error)
+        console.error(error)
+      }
+      // Report runtime failures after the async animation loop has started.
+      addEventListener('error', (e) => {
+        $('fatal').style.display = 'flex'
+        $('fatal').querySelector('strong').textContent = 'Crawler runtime error'
+        $('fatal-reason').textContent = e.message || String(e.error || 'Unknown error')
+      })
+      addEventListener('unhandledrejection', (e) => {
+        $('fatal').style.display = 'flex'
+        $('fatal').querySelector('strong').textContent = 'Crawler runtime error'
+        $('fatal-reason').textContent = String(e.reason || 'Unknown promise failure')
+      })
+      function start() {
+        const SEED = 71,
+          TAU = Math.PI * 2
+        // Named nodes are created BEFORE events: every generated event is validated against a real node.
+        const DEFINITIONS = [
+          {
+            id: 'role',
+            name: 'ROLE',
+            color: 0x67d8e4,
+            center: [-10, 1.4, -1],
+            scale: [2.8, 2.2, 2.4],
+            words: [
+              'persona',
+              'audience',
+              'authority',
+              'owner',
+              'scope',
+              'expertise',
+              'responsibility',
+              'voice',
+              'permissions',
+            ],
+          },
+          {
+            id: 'objective',
+            name: 'OBJECTIVE',
+            color: 0x55bcff,
+            center: [-5.1, 1.7, -3.9],
+            scale: [2.9, 2.3, 2.4],
+            words: [
+              'outcome',
+              'release',
+              'target',
+              'deliverable',
+              'success',
+              'metrics',
+              'priority',
+              'deadline',
+              'constraints',
+            ],
+          },
+          {
+            id: 'context',
+            name: 'CONTEXT',
+            color: 0xf875ae,
+            center: [0, 1.3, -1.0],
+            scale: [3.1, 2.6, 2.6],
+            words: [
+              'sources',
+              'files',
+              'references',
+              'knowledge',
+              'assumptions',
+              'history',
+              'dependencies',
+              'missing links',
+              'evidence',
+            ],
+          },
+          {
+            id: 'rules',
+            name: 'RULES',
+            color: 0xe6b36d,
+            center: [5.1, 1.6, -3.9],
+            scale: [2.9, 2.3, 2.4],
+            words: [
+              'format',
+              'safety',
+              'approval',
+              'output',
+              'boundaries',
+              'style',
+              'exceptions',
+              'tools',
+              'policy',
+            ],
+          },
+          {
+            id: 'review',
+            name: 'REVIEW',
+            color: 0xb69bff,
+            center: [10, 1.4, -1],
+            scale: [2.8, 2.2, 2.5],
+            words: [
+              'validation',
+              'coverage',
+              'ambiguity',
+              'contradictions',
+              'risk',
+              'handoff',
+              'signoff',
+              'quality',
+              'unresolved',
+            ],
+          },
+        ]
+        function rngFactory(seed) {
+          let a = seed >>> 0
+          return () => {
+            a += 0x6d2b79f5
+            let t = a
+            t = Math.imul(t ^ (t >>> 15), t | 1)
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+          }
+        }
+        const rng = rngFactory(SEED)
+        const rand = (a, b) => a + (b - a) * rng()
+        const gaussian = () =>
+          Math.sqrt(-2 * Math.log(Math.max(1e-8, rng()))) * Math.cos(TAU * rng())
+        const colorCss = (c) => '#' + new THREE.Color(c).getHexString()
+        const scene = new THREE.Scene()
+        scene.background = new THREE.Color(0x050810)
+        scene.fog = new THREE.FogExp2(0x050810, 0.0065)
+        const renderer = new THREE.WebGLRenderer({
+          canvas: $('stage'),
+          alpha: false,
+          antialias: true,
+          powerPreference: 'high-performance',
+        })
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75))
+        renderer.setSize(innerWidth, innerHeight, false)
+        renderer.outputColorSpace = THREE.SRGBColorSpace
+        const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.08, 170)
+        camera.position.set(-7, 7, 17)
+        const controls = new OrbitControls(camera, renderer.domElement)
+        controls.enableDamping = true
+        controls.dampingFactor = 0.065
+        controls.enablePan = false
+        controls.minDistance = 5
+        controls.maxDistance = 40
+        controls.maxPolarAngle = Math.PI * 0.82
+        controls.minPolarAngle = 0.14
+        controls.autoRotate = true
+        controls.autoRotateSpeed = 0.42
+        let touchedUntil = 0
+        const interrupt = () => {
+          touchedUntil = performance.now() + 9000
+          controls.autoRotate = false
+        }
+        controls.addEventListener('start', interrupt)
+        controls.addEventListener('end', interrupt)
+        renderer.domElement.addEventListener('wheel', interrupt, { passive: true })
+        scene.add(new THREE.AmbientLight(0x76b5e8, 0.7))
+        const light = new THREE.PointLight(0x63d7de, 18, 17)
+        scene.add(light)
+        const objectWorld = new THREE.Group()
+        scene.add(objectWorld)
+        // A tiny gradient sprite used for luminous highlights, without postprocessing dependencies.
+        const glowCanvas = document.createElement('canvas')
+        glowCanvas.width = glowCanvas.height = 128
+        const gc = glowCanvas.getContext('2d')
+        const grd = gc.createRadialGradient(64, 64, 0, 64, 64, 62)
+        grd.addColorStop(0, 'rgba(255,255,255,1)')
+        grd.addColorStop(0.14, 'rgba(255,255,255,.7)')
+        grd.addColorStop(0.38, 'rgba(255,255,255,.16)')
+        grd.addColorStop(1, 'rgba(255,255,255,0)')
+        gc.fillStyle = grd
+        gc.fillRect(0, 0, 128, 128)
+        const glowTexture = new THREE.CanvasTexture(glowCanvas)
+        function glow(color, size, opacity = 1) {
+          const s = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: glowTexture,
+              color,
+              transparent: true,
+              opacity,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+            })
+          )
+          s.scale.set(size, size, 1)
+          return s
+        }
+        function makeLabel(text, tint = 0xaac8e1, { size = 1, major = false } = {}) {
+          const canvas = document.createElement('canvas'),
+            c = canvas.getContext('2d')
+          const label = text.toUpperCase()
+          canvas.width = major ? 768 : 512
+          canvas.height = major ? 132 : 88
+          c.clearRect(0, 0, canvas.width, canvas.height)
+          c.textAlign = 'center'
+          c.textBaseline = 'middle'
+          c.font = `${major ? 'bold 43px' : '29px'} monospace`
+          const ink = new THREE.Color(tint).getStyle()
+          if (!major) {
+            c.fillStyle = 'rgba(5,10,19,.81)'
+            c.fillRect(10, 12, canvas.width - 20, canvas.height - 24)
+            c.strokeStyle = 'rgba(130,180,205,.28)'
+            c.strokeRect(10.5, 12.5, canvas.width - 21, canvas.height - 25)
+          }
+          c.shadowColor = ink
+          c.shadowBlur = major ? 23 : 8
+          c.fillStyle = ink
+          c.fillText(label, canvas.width / 2, canvas.height / 2 + 2)
+          const t = new THREE.CanvasTexture(canvas)
+          t.colorSpace = THREE.SRGBColorSpace
+          const s = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: t,
+              transparent: true,
+              depthWrite: false,
+              depthTest: false,
+              opacity: major ? 0.95 : 0.88,
+            })
+          )
+          s.scale.set(
+            (major ? 5.5 : Math.max(1.7, text.length * 0.21)) * size,
+            (major ? 0.95 : 0.42) * size,
+            1
+          )
+          s.renderOrder = major ? 2 : 4
+          return s
+        }
+        // Background dust/stars.
+        const stars = new Float32Array(3600 * 3),
+          starColors = new Float32Array(3600 * 3)
+        for (let i = 0; i < 3600; i++) {
+          stars[3 * i] = rand(-46, 48)
+          stars[3 * i + 1] = rand(-22, 22)
+          stars[3 * i + 2] = rand(-40, 21)
+          const shade = rand(0.12, 0.55)
+          starColors[3 * i] = shade * 0.67
+          starColors[3 * i + 1] = shade * 0.83
+          starColors[3 * i + 2] = shade
+        }
+        const starGeom = new THREE.BufferGeometry()
+        starGeom.setAttribute('position', new THREE.BufferAttribute(stars, 3))
+        starGeom.setAttribute('color', new THREE.BufferAttribute(starColors, 3))
+        const starField = new THREE.Points(
+          starGeom,
+          new THREE.PointsMaterial({
+            size: 0.038,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.53,
+            depthWrite: false,
+          })
+        )
+        objectWorld.add(starField)
+        const nodeMap = new Map(),
+          sectionMap = new Map(),
+          visited = new Set(),
+          latestLog = []
+        const glowDots = [],
+          cloudMaterials = [],
+          footholdSamples = []
+        let selectedNode = null
+        const sphereGeo = new THREE.SphereGeometry(0.09, 10, 8)
+        const basePlans = [
+          ['role', 'persona', 'visited', 'Identifying the working persona'],
+          ['role', 'audience', 'linked', 'Connecting intended audience'],
+          ['role', 'authority', 'resolved', 'Authority boundary found'],
+          ['role', 'owner', 'visited', 'Inspecting ownership'],
+          ['objective', 'outcome', 'visited', 'Extracting intended outcome'],
+          ['objective', 'release', 'linked', 'Linking release deliverable'],
+          ['objective', 'metrics', 'resolved', 'Success metrics detected'],
+          ['objective', 'deadline', 'flagged', 'Deadline is underspecified'],
+          ['context', 'sources', 'visited', 'Scanning referenced sources'],
+          ['context', 'files', 'linked', 'Attaching local file context'],
+          ['context', 'references', 'linked', 'Resolving linked notes'],
+          ['context', 'assumptions', 'flagged', 'Unsupported assumption found'],
+          ['context', 'evidence', 'resolved', 'Supporting evidence located'],
+          ['context', 'dependencies', 'visited', 'Tracing hidden dependencies'],
+          ['rules', 'format', 'visited', 'Reading output format'],
+          ['rules', 'safety', 'resolved', 'Checking safety constraints'],
+          ['rules', 'approval', 'flagged', 'Human authorization required'],
+          ['rules', 'tools', 'linked', 'Mapping available tools'],
+          ['rules', 'boundaries', 'resolved', 'Scope boundary established'],
+          ['review', 'validation', 'visited', 'Performing final validation'],
+          ['review', 'coverage', 'resolved', 'Checking node coverage'],
+          ['review', 'contradictions', 'flagged', 'Conflicting instructions discovered'],
+          ['review', 'quality', 'resolved', 'Checking specification quality'],
+          ['review', 'handoff', 'linked', 'Preparing validated handoff'],
+        ]
+        // Cloud generator: gaussian particle nebula + structured word anchors.
+        DEFINITIONS.forEach((d, di) => {
+          const center = new THREE.Vector3(...d.center),
+            base = new THREE.Color(d.color),
+            cloud = new THREE.Group()
+          cloud.position.copy(center)
+          objectWorld.add(cloud)
+          const count = di === 2 ? 1750 : 1250
+          const xyz = new Float32Array(count * 3),
+            rgb = new Float32Array(count * 3)
+          for (let i = 0; i < count; i++) {
+            const a = rand(0, TAU),
+              g = gaussian(),
+              r = Math.abs(g) * 0.8 + 0.25,
+              spiral = a + g * 0.45
+            const scatter = new THREE.Vector3(
+              Math.cos(spiral) * r * 0.62 + gaussian() * 0.4,
+              gaussian() * 0.61 + Math.sin(spiral * 1.5) * 0.2,
+              Math.sin(spiral) * r * 0.65 + gaussian() * 0.46
+            )
+            scatter.set(scatter.x * d.scale[0], scatter.y * d.scale[1], scatter.z * d.scale[2])
+            xyz[i * 3] = scatter.x
+            xyz[i * 3 + 1] = scatter.y
+            xyz[i * 3 + 2] = scatter.z
+            if (i % 3 === 0) footholdSamples.push(scatter.clone().add(center))
+            const c = base
+              .clone()
+              .lerp(new THREE.Color(0xa9c2de), rand(0.03, 0.58))
+              .multiplyScalar(rand(0.15, 0.95))
+            rgb[i * 3] = c.r
+            rgb[i * 3 + 1] = c.g
+            rgb[i * 3 + 2] = c.b
+          }
+          const g = new THREE.BufferGeometry()
+          g.setAttribute('position', new THREE.BufferAttribute(xyz, 3))
+          g.setAttribute('color', new THREE.BufferAttribute(rgb, 3))
+          const mat = new THREE.PointsMaterial({
+            size: 0.065,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.77,
+            depthWrite: false,
+            sizeAttenuation: true,
+            blending: THREE.AdditiveBlending,
+          })
+          const fogPoints = new THREE.Points(g, mat)
+          cloud.add(fogPoints)
+          cloudMaterials.push(mat)
+          const haze = new THREE.Points(
+            g,
+            new THREE.PointsMaterial({
+              size: 0.17,
+              vertexColors: true,
+              transparent: true,
+              opacity: 0.055,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+            })
+          )
+          cloud.add(haze)
+          const title = makeLabel(d.name, d.color, { major: true })
+          title.position.set(0, d.scale[1] + 2.0, 0)
+          cloud.add(title)
+          const words = [],
+            anchors = []
+          // Each of the nine labelled concepts has four or five small event
+          // satellites. 9 + (9*4+3) = 48 addressable events per region.
+          const followups = [
+            { key: 'interpret', kind: 'visited', verb: 'Interpreting' },
+            { key: 'sources', kind: 'linked', verb: 'Linking supporting context for' },
+            { key: 'cross-check', kind: 'resolved', verb: 'Cross-checking' },
+            { key: 'resolve', kind: 'resolved', verb: 'Resolving' },
+            { key: 'confirm', kind: 'resolved', verb: 'Confirming' },
+          ]
+          d.words.forEach((word, wi) => {
+            const a = wi * 2.39996 + di * 0.61,
+              r = 1.25 + Math.sqrt(wi) * 0.82
+            const p = new THREE.Vector3(
+              Math.cos(a) * r,
+              -0.61 + Math.sin(a * 1.7) * 0.43,
+              Math.sin(a) * r * 0.75
+            )
+            const worldPos = p.clone().add(center)
+            const node = {
+              id: `${d.id}/${word}`,
+              section: d.id,
+              word,
+              pos: worldPos,
+              local: p,
+              color: d.color,
+              active: false,
+            }
+            const dot = new THREE.Mesh(
+              sphereGeo,
+              new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.85 })
+            )
+            dot.position.copy(p)
+            dot.scale.setScalar(0.67)
+            cloud.add(dot)
+            node.dot = dot
+            const aura = glow(d.color, 0.6, 0.53)
+            aura.position.copy(p)
+            cloud.add(aura)
+            node.aura = aura
+            glowDots.push(aura)
+            const label = makeLabel(word, d.color)
+            label.position.copy(p).add(new THREE.Vector3(0.1, 0.39, 0))
+            cloud.add(label)
+            node.label = label
+            node.primary = true
+            words.push(node)
+            nodeMap.set(node.id, node)
+            const satellites = []
+            const satelliteCount = wi < 3 ? 5 : 4
+            for (let si = 0; si < satelliteCount; si++) {
+              const followup = followups[si]
+              const theta = (si / satelliteCount) * TAU + wi * 0.67 + di * 0.19
+              const orbit = 0.63 + (si % 2) * 0.16
+              const subPos = p
+                .clone()
+                .add(
+                  new THREE.Vector3(
+                    Math.cos(theta) * orbit,
+                    Math.sin(theta * 1.9) * 0.29,
+                    Math.sin(theta) * orbit * 0.85
+                  )
+                )
+              const subWord = `${word} / ${followup.key}`
+              const sub = {
+                id: `${d.id}/${subWord}`,
+                section: d.id,
+                word: subWord,
+                pos: subPos.clone().add(center),
+                local: subPos,
+                color: d.color,
+                primary: false,
+                followup,
+                active: false,
+              }
+              const subDot = new THREE.Mesh(
+                sphereGeo,
+                new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.68 })
+              )
+              subDot.position.copy(subPos)
+              subDot.scale.setScalar(0.43)
+              cloud.add(subDot)
+              sub.dot = subDot
+              const subAura = glow(d.color, 0.33, 0.31)
+              subAura.position.copy(subPos)
+              cloud.add(subAura)
+              sub.aura = subAura
+              words.push(sub)
+              nodeMap.set(sub.id, sub)
+              satellites.push(sub)
+            }
+            anchors.push({ primary: node, satellites })
+          })
+          sectionMap.set(d.id, { ...d, center, group: cloud, words, anchors, seen: 0 })
+        })
+        // Configurable seeded walks select 12 / 24 / 48 unique targets per semantic
+        // region, in prompt-section order. Within a region, nearest-neighbor
+        // routing keeps physical strides short, while main concepts are always
+        // inspected before their satellite follow-up checks.
+        const knownPlans = new Map(
+          basePlans.map(([section, word, type, message]) => [
+            `${section}/${word}`,
+            { type, message },
+          ])
+        )
+        const EVENT_COUNTS = [60, 120, 240]
+        let selectedEventCount = 120
+        // Balanced sampling: all 9 named concepts in every section are always
+        // included, with 3 / 15 / 39 satellite checks per section.
+        function buildEvents(total) {
+          const targetPerSection = total / DEFINITIONS.length
+          const output = []
+          let routePosition = sectionMap
+            .get('role')
+            .center.clone()
+            .add(new THREE.Vector3(-2.2, 0, 0))
+          function addEvent(node, type, message) {
+            if (!nodeMap.has(node.id)) throw Error(`Missing generated event target ${node.id}`)
+            output.push({
+              seq: output.length + 1,
+              id: node.id,
+              section: node.section,
+              word: node.word,
+              type,
+              message,
+              node,
+            })
+            routePosition = node.pos
+          }
+          DEFINITIONS.forEach((d, di) => {
+            const anchorGroups = sectionMap.get(d.id).anchors
+            const selectedExtras = new Array(anchorGroups.length).fill(0)
+            let extras = targetPerSection - anchorGroups.length
+            // The distribution is deliberately spread across concepts. Later
+            // sampling levels extend earlier levels rather than replacing them.
+            for (let stage = 0; stage < 5 && extras > 0; stage++) {
+              for (const i of [0, 4, 8, 3, 7, 2, 6, 1, 5]) {
+                if (extras <= 0) break
+                if (anchorGroups[i].satellites.length > stage) {
+                  selectedExtras[i]++
+                  extras--
+                }
+              }
+            }
+            if (extras !== 0) throw Error(`Cannot generate ${targetPerSection} events for ${d.id}`)
+            const groups = anchorGroups.map((g, i) => ({
+              ...g,
+              selectedSatellites: g.satellites.slice(0, selectedExtras[i]),
+            }))
+            while (groups.length) {
+              const group = groups.splice(
+                closestIndex(groups, routePosition, (g) => g.primary.pos),
+                1
+              )[0]
+              const main = group.primary,
+                original = knownPlans.get(main.id)
+              addEvent(
+                main,
+                original?.type ?? 'visited',
+                original?.message ?? `Inspecting ${main.word} in ${d.name.toLowerCase()}`
+              )
+              const satellites = group.selectedSatellites.slice()
+              while (satellites.length) {
+                const sub = satellites.splice(
+                  closestIndex(satellites, routePosition, (n) => n.pos),
+                  1
+                )[0]
+                const flagged =
+                  (di * 11 + d.words.indexOf(main.word) * 3 + sub.followup.key.length) % 13 === 0
+                const type = flagged ? 'flagged' : sub.followup.kind
+                const message = flagged
+                  ? `Needs review: ${sub.word}`
+                  : `${sub.followup.verb} ${main.word}`
+                addEvent(sub, type, message)
+              }
+            }
+          })
+          if (output.length !== total || new Set(output.map((e) => e.id)).size !== total)
+            throw Error(`Expected ${total} distinct events, got ${output.length}`)
+          return output
+        }
+        function closestIndex(nodes, from, getPosition) {
+          let winner = 0,
+            best = Infinity
+          nodes.forEach((node, i) => {
+            const dist = getPosition(node).distanceToSquared(from)
+            if (dist < best) {
+              best = dist
+              winner = i
+            }
+          })
+          return winner
+        }
+        let events = buildEvents(selectedEventCount)
+        function updateEventCountButton() {
+          const button = $('event-count')
+          button.textContent = `${selectedEventCount} EVENTS`
+          button.setAttribute(
+            'aria-label',
+            `${selectedEventCount} events. Tap to change event count and restart`
+          )
+        }
+        updateEventCountButton()
+        $('node-count').textContent = String(
+          nodeMap.size + DEFINITIONS.reduce((s, d) => s + (d.id === 'context' ? 1750 : 1250), 0)
+        )
+        $('event-total').textContent = String(events.length)
+        $('legend').innerHTML = DEFINITIONS.map(
+          (d) =>
+            `<div><span class="swatch" style="background:${colorCss(d.color)};color:${colorCss(d.color)}"></span>${d.name}</div>`
+        ).join('')
+        $('sections').innerHTML = DEFINITIONS.map(
+          (d) =>
+            `<div class="section-line"><span>${d.name}</span><div class="bar"><b style="width:0%;background:${colorCss(d.color)}" id="section-${d.id}"></b></div><span id="section-n-${d.id}">0/${selectedEventCount / 5}</span></div>`
+        ).join('')
+        $('heat').innerHTML = Array.from(
+          { length: 12 },
+          (_, i) => `<div id="heat-${i}"></div>`
+        ).join('')
+        // Visible edges accumulate as actual events arrive.
+        const edges = new THREE.Group()
+        objectWorld.add(edges)
+        function connect(a, b, tint) {
+          const delta = b.clone().sub(a),
+            len = delta.length()
+          const ctrl = a
+            .clone()
+            .lerp(b, 0.5)
+            .add(new THREE.Vector3(0, Math.min(5, 1 + len * 0.2), 0))
+          const points = new THREE.QuadraticBezierCurve3(a, ctrl, b).getPoints(
+            Math.ceil(len * 2.8) + 8
+          )
+          const geo = new THREE.BufferGeometry().setFromPoints(points)
+          const mesh = new THREE.Line(
+            geo,
+            new THREE.LineBasicMaterial({
+              color: tint,
+              transparent: true,
+              opacity: 0.3,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending,
+            })
+          )
+          edges.add(mesh)
+          return { mesh, points }
+        }
+        // CONTACT-BASED GAIT: feet are planted in world space.  A step releases only
+        // one foot at a time, and elongated planted legs exert progressively larger
+        // pulling forces on the body. There is no direct interpolation of the body
+        // to an event node and no procedural sine-wave sliding of planted tips.
+        const spider = new THREE.Group()
+        scene.add(spider)
+        const bodyMesh = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.25, 2),
+          new THREE.MeshBasicMaterial({ color: 0x40f2de })
+        )
+        spider.add(bodyMesh)
+        const shell = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.39, 1),
+          new THREE.MeshBasicMaterial({
+            color: 0x0e5263,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.52,
+          })
+        )
+        spider.add(shell)
+        const coreHalo = glow(0x28f3d4, 2.4, 0.56)
+        spider.add(coreHalo)
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.44, 0.008, 5, 84),
+          new THREE.MeshBasicMaterial({ color: 0x64e9e8, transparent: true, opacity: 0.45 })
+        )
+        ring.rotation.x = 1.1
+        spider.add(ring)
+        const limbMat = new THREE.MeshBasicMaterial({
+          color: 0x4babb2,
+          transparent: true,
+          opacity: 0.79,
+        })
+        const limbBright = new THREE.MeshBasicMaterial({
+          color: 0x8effe9,
+          transparent: true,
+          opacity: 0.97,
+        })
+        const cylinder = new THREE.CylinderGeometry(1, 1, 1, 6)
+        function rod(material, r = 0.019) {
+          const m = new THREE.Mesh(cylinder, material)
+          m.userData.radius = r
+          spider.add(m)
+          return m
+        }
+        const Y_AXIS = new THREE.Vector3(0, 1, 0),
+          tmpDirection = new THREE.Vector3()
+        function setRod(mesh, a, b) {
+          tmpDirection.subVectors(b, a)
+          const len = tmpDirection.length()
+          mesh.position.copy(a).addScaledVector(tmpDirection, 0.5)
+          mesh.quaternion.setFromUnitVectors(
+            Y_AXIS,
+            tmpDirection.multiplyScalar(1 / Math.max(len, 1e-5))
+          )
+          mesh.scale.set(mesh.userData.radius, len, mesh.userData.radius)
+        }
+        const bodyPos = new THREE.Vector3(),
+          bodyVel = new THREE.Vector3(),
+          cameraTarget = new THREE.Vector3()
+        const heading = new THREE.Vector3(1, 0, 0)
+        const LEGS = 8,
+          HIP_RADIUS = 0.28,
+          REST_LENGTH = 1.22,
+          MAX_STRIDE = 2.12
+        const legs = Array.from({ length: LEGS }, (_, i) => {
+          const joint = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 8, 6),
+            new THREE.MeshBasicMaterial({ color: 0x5bd6df })
+          )
+          spider.add(joint)
+          const foot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.065, 8, 6),
+            new THREE.MeshBasicMaterial({ color: 0x48ecde })
+          )
+          spider.add(foot)
+          return {
+            upper: rod(limbMat, 0.022),
+            lower: rod(limbMat, 0.015),
+            joint,
+            foot,
+            planted: new THREE.Vector3(),
+            tip: new THREE.Vector3(),
+            start: new THREE.Vector3(),
+            goal: new THREE.Vector3(),
+            swinging: false,
+            swingElapsed: 0,
+            swingDuration: 0.42,
+            eventContact: false,
+          }
+        })
+        let activeEvent = events[0],
+          eventIndex = -1,
+          elapsed = 0,
+          eventDuration = 3.2,
+          playing = false,
+          rate = 1,
+          recentNodes = [],
+          counts = { resolved: 0, linked: 0, flagged: 0 }
+        let leadLeg = 0,
+          steppingLeg = -1,
+          stepCooldown = 0,
+          leadNeedsStep = true,
+          contactTimer = 0,
+          singleStep = false
+        // Detect a physical gait deadlock independently of the playback button.
+        // A planted spring system can find an equilibrium before the target is in reach.
+        let bestEventDistance = Infinity,
+          stalledFor = 0,
+          recoverySteps = 0
+        // Find an actual generated particle to step on, rather than inventing a
+        // position hovering between point clouds. Named event nodes stay exact.
+        function nearestFoothold(desired, avoid = null, allowExtended = false) {
+          let winner = null,
+            best = Infinity
+          for (const point of footholdSamples) {
+            // Feet must actually touch generated cloud particles, including during recovery.
+            const radius = point.distanceTo(bodyPos)
+            if (radius > (allowExtended ? 4.1 : 3.25) || radius < 0.52) continue
+            // Don't repeatedly select the very foot that's already planted.
+            if (avoid && point.distanceToSquared(avoid) < 0.15 * 0.15) continue
+            const dx = point.x - desired.x,
+              dz = point.z - desired.z,
+              dy = point.y - desired.y
+            const score =
+              dx * dx +
+              dz * dz +
+              dy * dy * 0.65 +
+              Math.max(0, point.y - bodyPos.y + 0.19) ** 2 * 2.5
+            if (score < best) {
+              best = score
+              winner = point
+            }
+          }
+          return winner?.clone() ?? null
+        }
+        function hipAt(i) {
+          const angle = (i * TAU) / LEGS + Math.PI / 8
+          return new THREE.Vector3(
+            bodyPos.x + Math.cos(angle) * HIP_RADIUS,
+            bodyPos.y - 0.09,
+            bodyPos.z + Math.sin(angle) * HIP_RADIUS
+          )
+        }
+        function horizontalDistance(a, b) {
+          return Math.hypot(a.x - b.x, a.z - b.z)
+        }
+        function initFeet() {
+          legs.forEach((leg, i) => {
+            const a = (i * TAU) / LEGS + Math.PI / 8
+            const ideal = bodyPos
+              .clone()
+              .add(new THREE.Vector3(Math.cos(a) * 1.35, -0.8, Math.sin(a) * 1.35))
+            leg.planted.copy(
+              nearestFoothold(ideal) ??
+                bodyPos.clone().add(new THREE.Vector3(Math.cos(a) * 1.1, -0.7, Math.sin(a) * 1.1))
+            )
+            leg.tip.copy(leg.planted)
+          })
+        }
+        function startStep(i, destination, exact = false) {
+          if (steppingLeg !== -1) return false
+          const leg = legs[i]
+          if (leg.tip.distanceTo(destination) < 0.12) {
+            if (exact) leg.eventContact = true
+            return false
+          }
+          // Cap each footfall. Distant targets require multiple grounded steps,
+          // never a single telescoping octopus-like sweep across the scene.
+          const delta = destination.clone().sub(leg.tip)
+          if (delta.length() > 2.35) {
+            destination = leg.tip.clone().addScaledVector(delta, 2.35 / delta.length())
+            exact = false
+          }
+          steppingLeg = i
+          leg.swinging = true
+          leg.swingElapsed = 0
+          leg.start.copy(leg.tip)
+          const landing = exact
+            ? destination
+            : nearestFoothold(destination, leg.tip, stalledFor > 2.0)
+          if (!landing) {
+            steppingLeg = -1
+            leg.swinging = false
+            return false
+          }
+          if (leg.tip.distanceTo(landing) < 0.14) {
+            steppingLeg = -1
+            leg.swinging = false
+            return false
+          }
+          leg.goal.copy(landing)
+          leg.swingDuration = Math.max(
+            0.3,
+            Math.min(0.78, 0.27 + leg.start.distanceTo(leg.goal) * 0.14)
+          )
+          leg.eventContact = exact
+          return true
+        }
+        function stepLead() {
+          const leg = legs[leadLeg],
+            target = activeEvent.node.pos
+          const toTarget = target.clone().sub(bodyPos)
+          const reach = horizontalDistance(bodyPos, target)
+          if (reach < MAX_STRIDE && Math.abs(target.y - bodyPos.y) < 3.1)
+            return startStep(leadLeg, target, true)
+          const direction = new THREE.Vector3(toTarget.x, 0, toTarget.z)
+          if (direction.lengthSq() < 0.0001) direction.copy(heading)
+          direction.normalize()
+          // Intermediate anchor near the edge of the body's reach. Each planted
+          // step tensions this leg and pulls the center forwards before the next.
+          const destination = bodyPos.clone().addScaledVector(direction, 1.98)
+          destination.y = bodyPos.y - 0.72
+          return startStep(leadLeg, destination, false)
+        }
+        function stepSupport(force = false) {
+          const target = activeEvent.node.pos
+          const direction = new THREE.Vector3(target.x - bodyPos.x, 0, target.z - bodyPos.z)
+          if (direction.lengthSq() > 0.001) direction.normalize()
+          else direction.copy(heading)
+          let worst = -Infinity,
+            index = -1
+          legs.forEach((leg, i) => {
+            if (i === leadLeg || leg.swinging) return
+            const hip = hipAt(i),
+              length = leg.planted.distanceTo(hip)
+            const behind =
+              (bodyPos.x - leg.planted.x) * direction.x + (bodyPos.z - leg.planted.z) * direction.z
+            const score = (length - 1.6) * 2.1 + behind * 0.65
+            if (score > worst) {
+              worst = score
+              index = i
+            }
+          })
+          if (index < 0 || (!force && worst < 0.58)) return false
+          const angle = (index * TAU) / LEGS + Math.PI / 8
+          const spread = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle))
+          // In recovery, bring the trailing support forwards to break static equilibrium.
+          const destination = bodyPos
+            .clone()
+            .addScaledVector(spread, force ? 0.8 : 1.13)
+            .addScaledVector(direction, force ? 1.28 : 0.74)
+          destination.y = bodyPos.y - 0.76
+          return startStep(index, destination)
+        }
+        // Choose the end of the leg closest to the new event target (not leg 0).
+        function findNearestLeg(target) {
+          let n = 0,
+            best = Infinity
+          legs.forEach((leg, i) => {
+            const d = leg.tip.distanceToSquared(target)
+            if (d < best) {
+              best = d
+              n = i
+            }
+          })
+          return n
+        }
+        bodyPos.copy(events[0].node.pos).add(new THREE.Vector3(-0.92, 0.86, 0.45))
+        initFeet()
+        const initialBodyPos = bodyPos.clone()
+        cameraTarget.copy(bodyPos)
+        controls.target.copy(cameraTarget)
+        camera.position.copy(bodyPos).add(new THREE.Vector3(6.5, 5.0, 13.8))
+        controls.update()
+        function resetCrawl(resetCamera = false) {
+          visited.clear()
+          recentNodes = []
+          latestLog.length = 0
+          counts = { resolved: 0, linked: 0, flagged: 0 }
+          edges.children.forEach((line) => {
+            line.geometry.dispose()
+            line.material.dispose()
+          })
+          edges.clear()
+          nodeMap.forEach((node) => {
+            node.dot.material.color.setHex(node.color)
+            node.dot.scale.setScalar(node.primary ? 0.67 : 0.43)
+          })
+          DEFINITIONS.forEach((d) => {
+            sectionMap.get(d.id).seen = 0
+          })
+          const origin = events[0].node.pos.clone().add(new THREE.Vector3(-0.92, 0.86, 0.45))
+          const shift = origin.clone().sub(bodyPos)
+          bodyPos.copy(origin)
+          bodyVel.set(0, 0, 0)
+          if (resetCamera) {
+            camera.position.copy(bodyPos).add(new THREE.Vector3(6.5, 5.0, 13.8))
+            cameraTarget.copy(bodyPos)
+            touchedUntil = 0
+          } else {
+            camera.position.add(shift)
+            cameraTarget.add(shift)
+          }
+          controls.target.copy(cameraTarget)
+          controls.update()
+          steppingLeg = -1
+          stepCooldown = 0
+          leadNeedsStep = true
+          stalledFor = 0
+          recoverySteps = 0
+          contactTimer = 0
+          elapsed = 0
+          legs.forEach((leg) => {
+            leg.swinging = false
+            leg.eventContact = false
+          })
+          initFeet()
+          singleStep = false
+          eventIndex = -1
+          activeEvent = events[0]
+          $('progress').style.width = '0%'
+          $('event-total').textContent = String(events.length)
+        }
+        function moveToEvent(index) {
+          if (index > 0 && index % events.length === 0) resetCrawl()
+          eventIndex = ((index % events.length) + events.length) % events.length
+          const e = events[eventIndex]
+          activeEvent = e
+          // Damp momentum whenever the target changes, avoiding a sudden
+          // sideways carry-over from the previous supporting stance.
+          bodyVel.multiplyScalar(0.35)
+          elapsed = 0
+          contactTimer = 0
+          stalledFor = 0
+          recoverySteps = 0
+          bestEventDistance = horizontalDistance(bodyPos, e.node.pos)
+          // Return to v4's slower contact cadence: dense follow-up checks
+          // should not whip the spider's support stance around.
+          eventDuration = 2.55 + Math.min(6, horizontalDistance(bodyPos, e.node.pos) * 0.95)
+          const firstTime = !visited.has(e.id)
+          visited.add(e.id)
+          if (firstTime) {
+            sectionMap.get(e.section).seen++
+            if (e.type in counts) counts[e.type]++
+          }
+          selectedNode = e.node
+          if (recentNodes.length > 0) connect(recentNodes.at(-1).pos, e.node.pos, e.node.color)
+          recentNodes.push(e.node)
+          if (recentNodes.length > 60) recentNodes.shift()
+          e.node.dot.material.color.setHex(e.type === 'flagged' ? 0xff4f97 : 0xd2fffb)
+          e.node.dot.scale.setScalar(1.3)
+          leadLeg = findNearestLeg(e.node.pos)
+          leadNeedsStep = true
+          const c = colorCss(sectionMap.get(e.section).color)
+          $('step-count').textContent =
+            `SECTION ${String(DEFINITIONS.findIndex((d) => d.id === e.section) + 1).padStart(2, '0')} / 05`
+          $('sector').textContent = e.section.toUpperCase()
+          $('sector').style.color = c
+          $('target').textContent = e.word.toUpperCase()
+          $('event-detail').textContent = e.message
+          $('event-state').textContent =
+            `${e.type.toUpperCase()} · NODE ${String(e.seq).padStart(3, '0')}/${events.length}`
+          $('event-state').parentElement.querySelector('i').style.background =
+            e.type === 'flagged' ? '#ff5197' : c
+          latestLog.unshift({ type: e.type, word: e.word, section: e.section, n: eventIndex + 1 })
+          if (latestLog.length > 4) latestLog.pop()
+          $('log').innerHTML = latestLog
+            .map(
+              (item) =>
+                `<div class="log-item"><span>${String(item.n).padStart(3, '0')}&nbsp;·</span> ${item.type.padEnd(8, ' ')} / ${item.section}.${item.word}</div>`
+            )
+            .join('')
+          $('covered').textContent = Math.round((100 * visited.size) / events.length) + '%'
+          $('done-ratio').textContent =
+            `${String(visited.size).padStart(3, '0')} / ${events.length}`
+          $('resolved').textContent = String(counts.resolved).padStart(2, '0')
+          $('flagged').textContent = counts.flagged
+          $('linked').textContent = counts.linked
+          $('progress').style.width = (100 * (eventIndex + 1)) / events.length + '%'
+          DEFINITIONS.forEach((d) => {
+            const n = sectionMap.get(d.id).seen,
+              quota = selectedEventCount / 5
+            $(`section-${d.id}`).style.width = (100 * n) / quota + '%'
+            $(`section-n-${d.id}`).textContent = `${n}/${quota}`
+          })
+          for (let i = 0; i < 12; i++)
+            $(`heat-${i}`).classList.toggle(
+              'active',
+              eventIndex + 1 >= ((i + 1) * events.length) / 12
+            )
+        }
+        function updateSpider(time, dt) {
+          const moving = playing || singleStep
+          const delta = dt * (moving ? rate : 0)
+          if (moving) {
+            elapsed += delta
+            stepCooldown = Math.max(0, stepCooldown - delta)
+          }
+          const node = activeEvent.node.pos
+          if (moving) {
+            const distance = horizontalDistance(bodyPos, node)
+            if (distance < bestEventDistance - 0.1) {
+              bestEventDistance = distance
+              stalledFor = 0
+            } else stalledFor += delta
+          }
+          heading.set(node.x - bodyPos.x, 0, node.z - bodyPos.z)
+          if (heading.lengthSq() > 0.001) heading.normalize()
+          else heading.set(1, 0, 0)
+          // Stance is persistent. Only the swinging tip changes position; it
+          // lifts in one controlled arc, then becomes the next planted anchor.
+          if (steppingLeg !== -1 && moving) {
+            const leg = legs[steppingLeg]
+            leg.swingElapsed += delta
+            const p = Math.min(1, leg.swingElapsed / leg.swingDuration)
+            const eased = p * p * (3 - 2 * p)
+            leg.tip.lerpVectors(leg.start, leg.goal, eased)
+            leg.tip.y += Math.sin(Math.PI * p) * 0.18
+            if (p >= 1) {
+              leg.tip.copy(leg.goal)
+              leg.planted.copy(leg.goal)
+              leg.swinging = false
+              steppingLeg = -1
+              stepCooldown = 0.06
+            }
+          }
+          if (moving && steppingLeg === -1 && stepCooldown <= 0) {
+            const plantedOnTarget =
+              legs[leadLeg].eventContact && legs[leadLeg].planted.distanceTo(node) < 0.16
+            const d = horizontalDistance(bodyPos, node)
+            if (plantedOnTarget) {
+              // With target contact established, keep the front foot down and
+              // move rear supports forward only until the body is within reach.
+              if (d > 2.3) stepSupport(true)
+            } else if (d < MAX_STRIDE || leadNeedsStep) {
+              leadNeedsStep = false
+              if (!stepLead()) stepSupport(true)
+            } else {
+              // Walking is an alternating sequence of contact changes, not
+              // waiting for every spring to become completely over-extended.
+              // Move rear supports twice for every forward-leading footfall.
+              const stepped =
+                recoverySteps++ % 3 === 0
+                  ? stepLead() || stepSupport(true)
+                  : stepSupport(true) || stepLead()
+              if (!stepped && stalledFor > 1.5) leadNeedsStep = true
+            }
+          }
+          // Contact-directed locomotion: anchored feet still generate every
+          // horizontal pulling force, but body velocity is CRITICALLY DAMPED.
+          // This intentionally avoids the spring resonance / drunk sway of v5.
+          const acceleration = new THREE.Vector3(),
+            support = []
+          legs.forEach((leg, i) => {
+            if (leg.swinging) return
+            const hip = hipAt(i),
+              toward = leg.planted.clone().sub(hip)
+            const length = toward.length(),
+              extension = Math.max(0, length - REST_LENGTH)
+            // Forward contact has traction, trailing feet provide counterforce.
+            const forwardPull =
+              i === leadLeg ? 3.0 + Math.min(1.6, Math.max(0, stalledFor - 2) * 0.35) : 1
+            const tension = Math.min(
+              30,
+              (extension * 1.1 + extension * extension * 6) * forwardPull
+            )
+            if (length > 1e-5) {
+              acceleration.x += (toward.x / length) * tension
+              acceleration.z += (toward.z / length) * tension
+            }
+            support.push(leg.planted.y)
+          })
+          if (moving) {
+            // Low-pass filtered velocity behaves like a heavily damped
+            // weighted body, rather than integrating a free-swinging spring.
+            const desired = new THREE.Vector3(acceleration.x * 0.21, 0, acceleration.z * 0.21)
+            // Three.js clampLength requires BOTH min and max. A missing max
+            // silently makes the vector NaN and destroys the WebGL scene.
+            desired.clampLength(0, 1.6)
+            if (legs[leadLeg].eventContact && horizontalDistance(bodyPos, node) < 1.25)
+              desired.multiplyScalar(0.48)
+            bodyVel.lerp(desired, 1 - Math.exp(-7.8 * delta))
+            bodyPos.x += bodyVel.x * delta
+            bodyPos.z += bodyVel.z * delta
+            if (support.length >= 5) {
+              // Trimmed contact-height estimate; limited ascent/descent prevents
+              // a foot moving to a high/low cloud node from bouncing the body.
+              support.sort((a, b) => a - b)
+              const height =
+                support.slice(1, -1).reduce((a, b) => a + b, 0) / (support.length - 2) + 0.83
+              const correction = (height - bodyPos.y) * (1 - Math.exp(-1.35 * delta))
+              bodyPos.y += THREE.MathUtils.clamp(correction, -0.22 * delta, 0.22 * delta)
+            }
+          }
+          if (
+            !Number.isFinite(bodyPos.x) ||
+            !Number.isFinite(bodyPos.y) ||
+            !Number.isFinite(bodyPos.z)
+          ) {
+            throw Error('Crawler body position became non-finite. Check locomotion math.')
+          }
+          spider.position.copy(bodyPos)
+          // No leg-tip orbit or independent foot wobble: contacts stay fixed.
+          legs.forEach((leg, i) => {
+            const angle = (i * TAU) / LEGS + Math.PI / 8
+            const hipLocal = new THREE.Vector3(
+              Math.cos(angle) * HIP_RADIUS,
+              -0.09,
+              Math.sin(angle) * HIP_RADIUS
+            )
+            const footLocal = leg.tip.clone().sub(bodyPos)
+            const span = footLocal.clone().sub(hipLocal),
+              distance = span.length()
+            const mid = hipLocal.clone().addScaledVector(span, 0.52)
+            const outward = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle))
+            const bend = Math.max(0.22, Math.min(0.75, 1.1 - distance * 0.2))
+            const knee = mid.addScaledVector(outward, bend)
+            knee.y += 0.27
+            setRod(leg.upper, hipLocal, knee)
+            setRod(leg.lower, knee, footLocal)
+            leg.joint.position.copy(knee)
+            leg.foot.position.copy(footLocal)
+            const chosen = i === leadLeg
+            leg.upper.material = chosen ? limbBright : limbMat
+            leg.lower.material = chosen ? limbBright : limbMat
+            leg.foot.material.color.setHex(
+              chosen ? (activeEvent.type === 'flagged' ? 0xff4f97 : 0x9dfff6) : 0x4aa9b9
+            )
+            leg.foot.scale.setScalar(chosen ? 1.65 : 1)
+          })
+          // Lean follows measured body acceleration instead of an arbitrary bob.
+          bodyMesh.rotation.z = THREE.MathUtils.lerp(bodyMesh.rotation.z, -bodyVel.x * 0.018, 0.055)
+          bodyMesh.rotation.x = THREE.MathUtils.lerp(bodyMesh.rotation.x, bodyVel.z * 0.018, 0.055)
+          shell.rotation.y += dt * 0.16
+          ring.rotation.z += dt * 0.2
+          const pulse = 1 + 0.035 * Math.sin(time * 3)
+          coreHalo.scale.set(2.4 * pulse, 2.4 * pulse, 1)
+          light.position.copy(bodyPos)
+          if (moving) {
+            const contact =
+              legs[leadLeg].eventContact &&
+              !legs[leadLeg].swinging &&
+              legs[leadLeg].planted.distanceTo(node) < 0.16
+            const close = horizontalDistance(bodyPos, node) < 2.5
+            contactTimer = contact && close ? contactTimer + delta : 0
+            if (contactTimer > 0.38 && elapsed > Math.min(2.4, eventDuration * 0.7)) {
+              if (singleStep) singleStep = false
+              else moveToEvent(eventIndex + 1)
+            }
+            // Last-resort event scheduler protection: a simulated event stream must
+            // not freeze indefinitely if the generated graph has no traversable path.
+            // Normally the contact check above advances the event instead.
+            if (stalledFor > 11 && elapsed > eventDuration + 3) {
+              moveToEvent(eventIndex + 1)
+            }
+          }
+        }
+        let last = performance.now(),
+          t = 0
+        function frame(now) {
+          requestAnimationFrame(frame)
+          const dt = Math.min(0.05, (now - last) / 1000)
+          last = now
+          t += dt
+          const slices = Math.ceil((dt * (playing ? rate : 1)) / 0.025)
+          for (let i = 0; i < slices; i++) updateSpider(t, dt / slices)
+          // Follow the moving crawler without resetting the user's orbital rotation/zoom.
+          const follow = 1 - Math.exp(-dt * 1.7),
+            nextTarget = cameraTarget.clone().lerp(bodyPos, follow)
+          const shift = nextTarget.clone().sub(cameraTarget)
+          camera.position.add(shift)
+          cameraTarget.copy(nextTarget)
+          controls.target.copy(cameraTarget)
+          controls.autoRotate = playing && now > touchedUntil
+          controls.update()
+          renderer.render(scene, camera)
+        }
+        // Playback cycles through four modes; stepping always leaves playback paused.
+        const playbackModes = [0, 1, 2, 4]
+        let playbackIndex = 1
+        function setPlayback(index) {
+          playbackIndex = index
+          const speed = playbackModes[playbackIndex]
+          playing = speed !== 0
+          rate = speed || 1
+          const button = $('playback')
+          button.textContent = playing ? `▶ ${speed}×` : 'Ⅱ PAUSED'
+          button.setAttribute(
+            'aria-label',
+            playing
+              ? `Crawler speed: ${speed}×. Tap to change speed`
+              : 'Crawler speed: paused. Tap to start at 1×'
+          )
+          button.title = 'Cycle: 1× → 2× → 4× → Paused → 1×'
+        }
+        $('playback').onclick = () => {
+          singleStep = false
+          setPlayback((playbackIndex + 1) % playbackModes.length)
+        }
+        $('event-count').onclick = () => {
+          selectedEventCount =
+            EVENT_COUNTS[(EVENT_COUNTS.indexOf(selectedEventCount) + 1) % EVENT_COUNTS.length]
+          events = buildEvents(selectedEventCount)
+          updateEventCountButton()
+          resetCrawl(true)
+          moveToEvent(0)
+          setPlayback(1)
+          window.__crawlerEvents = events.map(({ seq, id, section, word, type, message }) => ({
+            seq,
+            id,
+            section,
+            word,
+            type,
+            message,
+          }))
+        }
+        $('step').onclick = () => {
+          moveToEvent(eventIndex + 1)
+          setPlayback(0)
+          singleStep = true
+        }
+        $('reset').onclick = () => {
+          touchedUntil = 0
+          camera.position.copy(bodyPos).add(new THREE.Vector3(6, 5, 14))
+          cameraTarget.copy(bodyPos)
+          controls.target.copy(bodyPos)
+          controls.update()
+        }
+        addEventListener('resize', () => {
+          camera.aspect = innerWidth / innerHeight
+          camera.updateProjectionMatrix()
+          renderer.setSize(innerWidth, innerHeight, false)
+        })
+        window.__crawlerEvents = events.map(({ seq, id, section, word, type, message }) => ({
+          seq,
+          id,
+          section,
+          word,
+          type,
+          message,
+        }))
+        window.__crawlerDebug = () => ({
+          event: eventIndex + 1,
+          eventTotal: events.length,
+          selectedEventCount,
+          target: activeEvent.node.id,
+          body: bodyPos.toArray(),
+          leadingFoot: leadLeg + 1,
+          grounded: legs.filter((l) => !l.swinging).length,
+          contact:
+            legs[leadLeg].eventContact &&
+            legs[leadLeg].planted.distanceTo(activeEvent.node.pos) < 0.16,
+          tips: legs.map((l) => ({
+            position: l.tip.toArray(),
+            planted: l.planted.toArray(),
+            swinging: l.swinging,
+          })),
+          distance: bodyPos.distanceTo(activeEvent.node.pos),
+          time: elapsed,
+          playing,
+          rate,
+          singleStep,
+          stalledFor,
+          recoverySteps,
+          playbackMode: playbackModes[playbackIndex],
+        })
+        moveToEvent(0)
+        setPlayback(1)
+        requestAnimationFrame(frame)
+      }
+    </script>
+  </body>
+</html>
