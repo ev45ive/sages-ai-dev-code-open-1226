@@ -11,7 +11,11 @@
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"**/*.{ts,tsx,html,css}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,html,css}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,html,css}\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,html,css}": "node scripts/hooks/format-staged.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -51,6 +55,8 @@
     "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "playwright": "^1.61.1",
     "prettier": "^3.10.2",
     "prisma": "^7.8.0",

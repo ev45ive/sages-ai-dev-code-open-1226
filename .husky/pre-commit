@@ -1,0 +1,3 @@
+# --no-stash: do not back up and restore unstaged changes. The SpecStory
+# transcript in docs/ai-sessions/ is rewritten while the session runs.
+npx --no -- lint-staged --no-stash
