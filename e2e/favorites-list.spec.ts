@@ -11,6 +11,10 @@ const CANDLE = {
   id: 'product-swieca-zenlight-lawendowa',
   name: 'Świeca sojowa ZenLight Lawendowa',
 }
+const SNEAKERS = {
+  id: 'product-sneakersy-urbanrun-pro',
+  name: 'Sneakersy UrbanRun Pro',
+}
 const POWERBANK = {
   id: 'product-powerbank-ultracharge-20000',
   name: 'Powerbank UltraCharge 20000',
@@ -70,5 +74,20 @@ test.describe('lista ulubionych', () => {
       await favoritesPage.expectProductNames([CANDLE.name])
       await expect(favoritesPage.card(TSHIRT.name)).toHaveCount(0)
     })
+  })
+
+  test('FR-08.AC-3: ulubiony produkt ze stanem 0 jest oznaczony „Niedostępny” i bez przycisku koszyka', async ({
+    testUser,
+    loginPage,
+    favoritesPage,
+  }) => {
+    await addFavorites(testUser.id, [SNEAKERS.id])
+    await loginPage.login(testUser.email, testUser.password)
+    await favoritesPage.open()
+
+    const card = favoritesPage.card(SNEAKERS.name)
+    await expect(card).toBeVisible()
+    await expect(card.getByText('Niedostępny')).toBeVisible()
+    await expect(favoritesPage.addToCartButton(SNEAKERS.name)).toHaveCount(0)
   })
 })
