@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Heart } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { setDbFavorite } from '@/lib/actions/favorites'
+import { useFavoritesStore } from '@/store/favorites'
+import { getDbFavoriteProducts, mergeGuestFavorites, setDbFavorite } from '@/lib/actions/favorites'
 import { formatPrice } from '@/lib/format'
 
 export interface FavoriteListProduct {
@@ -24,6 +25,28 @@ interface FavoritesListProps {
 // FR-08, FR-10: favorites list of the logged-in user, the heart removes a product from it
 export function FavoritesList({ initialProducts }: FavoritesListProps) {
   const [products, setProducts] = useState(initialProducts)
+
+  // FR-12, FR-05: favorites saved in the browser as a guest are moved to the account here, because
+  // the list is the first page after logging in. Then the list is read again, without a reload.
+  useEffect(() => {
+    let active = true
+    async function mergeGuestIntoAccount() {
+      await useFavoritesStore.persist.rehydrate()
+      const guest = useFavoritesStore.getState().productIds
+      if (guest.length === 0) return
+      const result = await mergeGuestFavorites(guest)
+      if (!result.success) return
+      useFavoritesStore.getState().clear()
+      const merged = await getDbFavoriteProducts()
+      if (active) setProducts(merged)
+    }
+    mergeGuestIntoAccount().catch(() => {
+      // Merge failed: the guest favorites stay in the browser and the list shows the account only
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   // FR-10: the product disappears at once, the save runs in the background.
   // When the save fails (error result or network error) the product returns to its place.
