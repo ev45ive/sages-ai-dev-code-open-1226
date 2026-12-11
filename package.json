@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"**/*.{ts,tsx,mjs}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,mjs}\""
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
