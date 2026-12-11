@@ -17,6 +17,7 @@ Asystent analityka systemowego lub developera fullstack w wielobranżowym sklepi
 - Komentarze w kodzie, identyfikatory, logi, komunikaty commitów: **po angielsku** (dotyczy nowego kodu; istniejących polskich komentarzy nie tłumacz). Komentuj tylko to, co wymaga wyjaśnienia.
 - Teksty widoczne dla użytkownika w UI (także błędy): **po polsku**.
 - Dokumentacja (`docs/`, README) i rozmowa: po polsku.
+- Gdy koncept (flow, struktura, sekwencja, stany) da się lepiej pokazać wizualnie, używaj diagramów **Mermaid** (blok ` ```mermaid `). Jeśli Mermaid nie pasuje, użyj ASCII. Diagram dodawaj obok opisu tekstowego, nie zamiast niego.
 
 ## Stack technologiczny
 

@@ -105,38 +105,16 @@ Zasada: **PoC nie jest MVP**. PoC może być brzydki, bez testów, z hardcodowan
 
 ## 6. Workflow iteracyjny
 
-```
-   ┌──────────────┐
-   │ 1. Problem   │  kto, co, dlaczego
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 2. Szkic     │  sekcje 1–4 + 6, reszta „TBD”
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 3. Pytania   │  wypisz co nie wiemy → rozstrzygnij
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 4. Kryteria  │  testowalne, dla każdej historyjki
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 5. PoC       │  najmniejszy kawałek, sprawdza ryzyko
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 6. Przegląd  │  co wiemy po PoC → aktualizacja spec (v0.x)
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 7. MVP       │  pełne MUST, kryteria zielone
-   └──────┬───────┘
-          ▼
-   ┌──────────────┐
-   │ 8. Feedback  │  metryki + obserwacje → nowy cykl
-   └──────────────┘
+```mermaid
+flowchart TD
+    A["1. Problem<br/>kto, co, dlaczego"] --> B["2. Szkic<br/>sekcje 1–4 + 6, reszta TBD"]
+    B --> C["3. Pytania<br/>wypisz co nie wiemy → rozstrzygnij"]
+    C --> D["4. Kryteria<br/>testowalne, dla każdej historyjki"]
+    D --> E["5. PoC<br/>najmniejszy kawałek, sprawdza ryzyko"]
+    E --> F["6. Przegląd<br/>co wiemy po PoC → aktualizacja spec v0.x"]
+    F --> G["7. MVP<br/>pełne MUST, kryteria zielone"]
+    G --> H["8. Feedback<br/>metryki + obserwacje"]
+    H -->|nowy cykl| A
 ```
 
 ### Zasady iteracji
@@ -151,18 +129,18 @@ Zasada: **PoC nie jest MVP**. PoC może być brzydki, bez testów, z hardcodowan
 
 ## 7. Pliki dokumentacji (propozycja struktury)
 
-```
-docs/notatki/
-├── specyfikacja-aplikacji-workflow.md   ← ten dokument (metodyka)
-└── spec/
-    ├── 00-README.md            ← cel, status, wersja, linki do reszty
-    ├── 01-kontekst-persony.md  ← problem, persony, metryki
-    ├── 02-zakres-fazy.md       ← zakres fazy, non-goals, fazy dostawy
-    ├── 03-wymagania.md         ← lista FR/NFR z ID i priorytetem
-    ├── 04-historyjki-kryteria.md ← user stories + acceptance criteria
-    ├── 05-przeplywy-reguly.md  ← przepływy, reguły biznesowe, dane
-    ├── 06-pytania-ryzyka.md    ← otwarte pytania, założenia, ryzyka
-    └── CHANGELOG.md            ← historia wersji spec
+```mermaid
+flowchart LR
+    root["docs/notatki/"] --> m["specyfikacja-aplikacji-workflow.md<br/>ten dokument (metodyka)"]
+    root --> spec["spec/"]
+    spec --> s0["00-README.md<br/>cel, status, wersja, linki"]
+    spec --> s1["01-kontekst-persony.md<br/>problem, persony, metryki"]
+    spec --> s2["02-zakres-fazy.md<br/>zakres, non-goals, fazy"]
+    spec --> s3["03-wymagania.md<br/>FR/NFR z ID i priorytetem"]
+    spec --> s4["04-historyjki-kryteria.md<br/>user stories + acceptance criteria"]
+    spec --> s5["05-przeplywy-reguly.md<br/>przepływy, reguły, dane"]
+    spec --> s6["06-pytania-ryzyka.md<br/>pytania, założenia, ryzyka"]
+    spec --> cl["CHANGELOG.md<br/>historia wersji spec"]
 ```
 
 Alternatywa dla PoC: **jeden plik** `spec.md` z tymi samymi sekcjami. Dzielimy dopiero, gdy przekroczy ok. 300–400 linii.

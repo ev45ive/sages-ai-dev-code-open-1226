@@ -372,3 +372,92 @@ Zapisałem notatkę: [docs/notatki/specyfikacja-aplikacji-workflow.md](docs/nota
 - Sekcja 12 zawiera pytania otwarte (kto zatwierdza, długość cyklu, źródło feedbacku). Odpowiedzi zależą od Ciebie.
 
 Nie zmieniałem żadnego innego pliku. Katalogu `docs/notatki` nie czytałem poza listingiem, a `docs/ai-sessions/` nie był dotykany.
+
+---
+
+_**User (2026-12-11 08:38:51Z)**_
+
+który mcp lub tool użyłeś do narysowania diagramów w @docs/notatki/specyfikacja-aplikacji-workflow.md
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:38:51Z)**_
+
+Żadnego. Diagramy w pliku to zwykły tekst (ASCII w bloku kodu, sekcja 6), a nie wynik narzędzia. Plik zapisałem narzędziem `Write`. Nie użyłem MCP ani żadnego narzędzia do rysowania.
+
+---
+
+_**User (2026-12-11 08:39:13Z)**_
+
+przepisz diagramy na mermaid
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:39:25Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\docs\notatki\specyfikacja-aplikacji-workflow.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:39:25Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\docs\notatki\specyfikacja-aplikacji-workflow.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:39:27Z)**_
+
+Przepisałem oba diagramy w pliku [docs/notatki/specyfikacja-aplikacji-workflow.md](docs/notatki/specyfikacja-aplikacji-workflow.md) na bloki ```` ```mermaid ````:
+
+- **Sekcja 6, workflow iteracyjny:** `flowchart TD` z ośmioma krokami. Krok 8 wraca do kroku 1 przez strzałkę „nowy cykl”.
+- **Sekcja 7, struktura plików:** `flowchart LR` z drzewem `docs/notatki/` i katalogu `spec/`.
+
+Nie użyłem żadnego narzędzia MCP do renderowania. Składnia jest napisana ręcznie, nie sprawdzałem jej renderem. Jeśli chcesz, mogę ją zwalidować przez narzędzie Mermaid Chart (jest dostępne, ale wymaga załadowania).
+
+---
+
+_**User (2026-12-11 08:39:38Z)**_
+
+który mcp lub tool użyłeś do narysowania diagramów w @docs/notatki/specyfikacja-aplikacji-workflow.md
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:39:39Z)**_
+
+Żadnego MCP ani narzędzia do rysowania. Diagramy to zwykły tekst w bloku ```` ```mermaid ````, który wpisałem narzędziem `Edit`. Nic ich nie renderowało ani nie walidowało. Renderowanie pojawi się dopiero w podglądzie, który obsługuje Mermaid (np. GitHub albo rozszerzenie VS Code).
+
+---
+
+_**User (2026-12-11 08:41:15Z)**_
+
+<ide_opened_file>The user opened the file c:\Projects\sages-ai-dev-code-open-1226\CLAUDE.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+@CLAUDE.md  - dodaj sugestie że jeśli jakiś koncept (flow,strukura,sekwencja,stany) można lepiej przedstawić wizualnie to używaj diagramów mermaid, ewentualnie ascii
+
+---
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:41:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="Edit"><details>
+<summary>Tool use: **Edit**</summary>
+
+```text
+The file c:\Projects\sages-ai-dev-code-open-1226\CLAUDE.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5-5 2026-12-11 08:41:19Z)**_
+
+Dodałem regułę do sekcji „Styl” w [CLAUDE.md](CLAUDE.md#L19):
+
+> Gdy koncept (flow, struktura, sekwencja, stany) da się lepiej pokazać wizualnie, używaj diagramów **Mermaid** (blok ` ```mermaid `). Jeśli Mermaid nie pasuje, użyj ASCII. Diagram dodawaj obok opisu tekstowego, nie zamiast niego.
+
+Zmieniłem tylko ten plik. Ostatnia zasada („obok opisu, nie zamiast niego”) to moje dopisanie. Jeśli nie chcesz jej w CLAUDE.md, mogę ją usunąć.
