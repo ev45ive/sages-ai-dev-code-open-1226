@@ -249,4 +249,33 @@ test.describe('lista ulubionych', () => {
       await favoritesPage.expectProductNames([TSHIRT.name])
     })
   })
+
+  test('FR-12.AC-2: ulubione gościa pojawiają się na liście po zalogowaniu bez ręcznego odświeżania', async ({
+    page,
+    testUser,
+    loginPage,
+    favoritesPage,
+    catalogPage,
+  }) => {
+    await test.step('gość dodaje produkt do ulubionych w katalogu, konto nie ma ulubionych', async () => {
+      await catalogPage.open()
+      const heart = catalogPage.heart(TSHIRT.name)
+      await expect(heart).toHaveAttribute('aria-pressed', 'false')
+      await heart.click()
+      await expect(heart).toHaveAttribute('aria-pressed', 'true')
+      expect(await favoriteProductIds(testUser.id)).toEqual([])
+    })
+
+    await test.step('gość otwiera adres listy i loguje się', async () => {
+      await favoritesPage.open()
+      await expect(page).toHaveURL(/\/login\?next=%2Faccount%2Ffavorites/)
+      await loginPage.submit(testUser.email, testUser.password)
+      await expect(page).toHaveURL(/\/account\/favorites$/)
+    })
+
+    await test.step('lista pokazuje produkt gościa bez odświeżania strony', async () => {
+      await favoritesPage.expectProductNames([TSHIRT.name])
+      expect(await favoriteProductIds(testUser.id)).toEqual([TSHIRT.id])
+    })
+  })
 })
