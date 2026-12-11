@@ -34,10 +34,10 @@ Pętla dla każdej sekcji z `specs/<rodzaj>/template.md`:
 
 ## 5. Po każdej turze: co dalej?
 
-AskUserQuestion, opcje:
+Zawsze AskUserQuestion, także gdy pytanie jest krótkie. Nie kończ tury pytaniem w zwykłym tekście. Maks. 4 opcje:
 
-- **Następna sekcja** (domyślna),
-- **Rozstrzygnij pytania P#** (pokaż listę, zapisz odpowiedzi jako D#),
+- **Następna sekcja** (domyślna; podaj nazwę i numer sekcji z indeksu, np. „01 Kontekst i stan obecny”),
+- **Rozstrzygnij pytania P#** (pokaż listę otwartych P#, zapisz odpowiedzi jako D#),
 - **Nowa wersja** (podbij v0.x, opisz zmianę w changelogu, zaznacz sekcje do przeglądu),
 - **Zakończ** (przejdź do podsumowania).
 
