@@ -48,8 +48,3 @@ e2e/
 - Używaj asercji web-first (`expect(locator).toBeVisible()` itd.), które same czekają.
 - `expect.poll` tylko dla stanu, którego nie widać w UI: `/api/cart` i `localStorage`.
 - Bez `waitForTimeout`. Nie mockuj API koszyka, bo test sprawdza prawdziwe scalanie w bazie. Błędy płatności steruj przez `PAYMENT_MOCK_MODE`.
-
-## Scalanie koszyka (wiedza, której brakuje w kodzie testów)
-
-- Scalanie koszyka gościa działa w `hooks/useCart.ts`, który jest zamontowany na stronie koszyka. Po zalogowaniu aplikacja przekierowuje na `/`, gdzie scalenia nie ma. Test po zalogowaniu musi wejść na `/cart`.
-- Reguła scalania to `max(konto, gość)`, nie suma (`lib/constants/cart.ts`, `getMergedQuantity`). Test O-1 opisuje to zachowanie. Ma padać, gdy biznes zmieni regułę. Szczegóły: `docs/testy-manualne/2026-12-11-koszyk-po-zalogowaniu.md`.
